@@ -5,15 +5,17 @@ also mean more training, and we couldn't tell which of the two made a difference
 """
 import numpy as np
 import torch
-from torchvision.models import ResNet18_Weights, resnet18
+from torchvision.models import resnet18
 
 from .embed import device, to_tensor
+from .fetch import need
 
 STEPS, BATCH, RATE = 600, 64, 3e-4
 
 
 def new_model(classes):
-    model = resnet18(weights=ResNet18_Weights.DEFAULT)
+    model = resnet18()
+    model.load_state_dict(torch.load(need("models/resnet/resnet18-f37072fd.pth"), weights_only=True))
     model.fc = torch.nn.Linear(model.fc.in_features, classes)
     return model
 
