@@ -1,0 +1,68 @@
+import numpy as np
+import torch
+
+from labelsift import sketch_experiment, tune
+
+
+def tiny():
+    model = torch.nn.Sequential()
+    model.add_module("body", torch.nn.Sequential(torch.nn.Conv2d(3, 8, 5, 4), torch.nn.ReLU(), torch.nn.AdaptiveAvgPool2d(4), torch.nn.Flatten()))
+    model.add_module("fc", torch.nn.Linear(128, 2))
+    return model
+
+
+def shapes(n, seed):
+    """Wide lines or tall lines."""
+    r, pictures = np.random.default_rng(seed), np.full((n, 64, 64, 3), 255, np.uint8)
+    for i, at in enumerate(r.integers(16, 48, n)):
+        if i % 2:
+            pictures[i, at - 2:at + 2, 12:52] = 0
+        else:
+            pictures[i, 12:52, at - 2:at + 2] = 0
+    return pictures, np.arange(n) % 2
+
+
+def test_fine_tuning_learns_shapes_it_has_not_seen():
+    torch.manual_seed(0)
+    model = tune.fine_tune(*shapes(40, 0), seed=0, steps=120, model=tiny())
+    pictures, y = shapes(40, 1)
+    assert (tune.answers(model, pictures) == y).mean() > 0.9
+
+
+def test_varying_a_sketch_moves_it_but_keeps_it():
+    pictures, _ = shapes(8, 2)
+    batch = tune.to_tensor(pictures)
+    varied = tune._vary(batch, np.random.default_rng(0))
+    assert varied.shape == batch.shape and not torch.allclose(varied, batch)
+    ink = [(v < 0).float().mean((1, 2, 3)) for v in (batch, varied)]
+    assert (ink[1] > ink[0] * 0.3).all()
+
+
+def test_the_photo_model_answers_with_our_subjects():
+    class Photo(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.p = torch.nn.Parameter(torch.zeros(1))
+
+        def forward(self, x):
+            return torch.tensor([[9.0, 0, 5, 1], [0, 0, 1, 5]])  # The first answer isn't one of our subjects
+
+    assert tune.answers(Photo(), np.zeros((2, 8, 8, 3), np.uint8), [(1, 2), (3,)]).tolist() == [0, 1]
+
+
+def test_the_score_needs_the_right_moment_place_and_subject():
+    box = {"left": 10, "top": 10, "right": 50, "bottom": 50}
+    key = {"videos": [{"file": f, "label": "a", "truth": t} for f, t in (("1", "a"), ("2", "b"), ("3", "b"), ("4", "a"))],
+           "frames": [{"file": f, "second": s, "done": d, "box": [10, 10, 50, 50]} for f in "1234" for s, d in ((0, 0.5), (1, 1.0))]}
+    report = [{"video": "1", "second": 1, "result": "kept", **box}, {"video": "1", "second": 0, "result": "kept", **box},
+              {"video": "1", "second": 1, "result": "kept", **box | {"left": 45, "right": 90}},
+              {"video": "2", "second": 1, "result": "kept", **box}, {"video": "3", "second": 1, "result": "wrong subject", **box},
+              {"video": "4", "second": 1, "result": "wrong subject", **box}]
+    found = sketch_experiment.score(key, report)
+    assert (found["kept"], found["kept_good_crop"], found["kept_good_crop_and_right_subject"]) == (4, 2, 1)
+    assert (found["wrong_subject_videos"], found["wrong_subject_videos_caught"], found["right_videos_lost_as_wrong"]) == (2, 1, 1)
+
+
+def test_filmed_drawings_are_never_test_drawings():
+    used = [set(g) for g in (*sketch_experiment.FILM.values(), *sketch_experiment.TEST.values())]
+    assert sum(map(len, used)) == len(set.union(*used)) == 80
