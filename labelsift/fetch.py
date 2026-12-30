@@ -1,6 +1,6 @@
 """The packing list: every model and data file the project uses.
 
-    python -m labelsift.fetch          everything, about 2.2 GB
+    python -m labelsift.fetch          everything, about 2 GB
     python -m labelsift.fetch models   only the models, about 1.4 GB
 
 This is the only part of LabelSift that uses the internet. Everything else reads
