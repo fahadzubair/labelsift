@@ -6,7 +6,7 @@ import pytest
 
 from labelsift import extract
 
-PAGE, DRAWING, POSTER = [20, 20, 140, 180], [40, 40, 100, 100], [200, 40, 260, 100]
+PAGE, DRAWING, POSTER = [20, 20, 140, 180], [40, 40, 100, 120], [200, 40, 260, 90]
 
 
 def cross(frame, box, upto=1.0):
