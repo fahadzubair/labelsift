@@ -1,15 +1,18 @@
 [project]
 name = "labelsift"
-version = "0.1.0"
-description = "Finds the bad images in a training set, and measures what cleaning them is worth"
+version = "0.2.0"
+description = "Turns drawing videos into a clean sketch training set with OWL and CLIP, fine-tunes a vision model on it, and runs with no internet"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "numpy>=2.3",
+    "opencv-python-headless>=5.1",
     "pillow>=12",
+    "pyarrow>=27",
     "scikit-learn>=1.8",
     "torch>=2.16",
     "torchvision>=0.29",
+    "transformers>=5.27",
 ]
 
 [dependency-groups]
