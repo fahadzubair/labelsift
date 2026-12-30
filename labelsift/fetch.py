@@ -26,6 +26,8 @@ _SKETCHES = f"{_HUB}/datasets/songweig/imagenet_sketch/resolve/0d8b8b5380efe50ba
 
 # Where each file goes: (where it comes from, its fingerprint)
 FILES = {
+    "data/EuroSAT_RGB.zip": ("https://zenodo.org/records/7711810/files/EuroSAT_RGB.zip?download=1",
+        "b4f5b234ecb7d7ff9c6cddb046543b4717c53fd6e9815be6c0e80cc614f51b90"),
     "data/sources/imagenet-sketch-20.zip": (_SKETCHES,
         "1793d67e66bd7b66896fb56a739de8301e5a0e3fe421aa37de7b80f8b03b9fa8"),
     "models/owl/config.json": (f"{_OWL}/config.json",
