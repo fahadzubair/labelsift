@@ -61,7 +61,7 @@ def clean(folder: Path, test_photos=None, embed=None) -> list[dict]:
     remove(twins, "copy", lambda i: f"same picture as {originals[i]}")
     labels = np.array([files[i].split("/")[0] for i in keep])
     wrong = checks.wrong_labels(content[keep], labels)
-    remove(wrong, "wrong label", lambda i: f"looks like {wrong[i][0]} ({wrong[i][1]:.0%} sure)")
+    remove(wrong, "wrong label", lambda i: f"looks like {wrong[i][0]} (disagreement {wrong[i][1]:.2f} out of 1)")
     return report
 
 
