@@ -1,0 +1,71 @@
+{
+  "photos": 5950,
+  "removed": 1604,
+  "found": {
+    "unreadable": {
+      "planted": 50,
+      "found": 50
+    },
+    "spoiled": {
+      "planted": 300,
+      "found": 263
+    },
+    "test_copy": {
+      "planted": 200,
+      "found": 185
+    },
+    "copy": {
+      "planted": 400,
+      "found": 378
+    },
+    "wrong_label": {
+      "planted": 750,
+      "found": 638
+    }
+  },
+  "good_photos": 4250,
+  "good_photos_lost": 90,
+  "good_photos_lost_by_class_percent": {
+    "AnnualCrop": 1.2,
+    "Forest": 0.9,
+    "HerbaceousVegetation": 0.9,
+    "Highway": 5.7,
+    "Industrial": 0.7,
+    "Pasture": 2.1,
+    "PermanentCrop": 3.6,
+    "Residential": 1.4,
+    "River": 2.1,
+    "SeaLake": 2.6
+  },
+  "test_photos": 2000,
+  "training": {
+    "messy": {
+      "photos": 5900,
+      "accuracy": [
+        93.35
+      ],
+      "average": 93.35
+    },
+    "random": {
+      "photos": 4346,
+      "accuracy": [
+        92.85
+      ],
+      "average": 92.85
+    },
+    "cleaned": {
+      "photos": 4346,
+      "accuracy": [
+        94.7
+      ],
+      "average": 94.7
+    },
+    "perfect": {
+      "photos": 4250,
+      "accuracy": [
+        95.2
+      ],
+      "average": 95.2
+    }
+  }
+}
