@@ -1,6 +1,6 @@
 """Turns a folder of drawing videos into labelled sketches.
 
-    python -m labelsift.extract my-videos my-sketches
+    python -m sketch_vision.extract my-videos my-sketches
 
 my-videos has one sub-folder per subject, for example my-videos/crab/lesson.mp4.
 For each video: OWL suggests where the drawing is, CLIP says which suggestion is

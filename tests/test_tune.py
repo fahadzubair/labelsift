@@ -1,7 +1,7 @@
 import numpy as np
 import torch
 
-from labelsift import sketch_experiment, tune
+from sketch_vision import sketch_experiment, tune
 
 
 def tiny():

@@ -3,7 +3,7 @@ import csv
 import numpy as np
 import pytest
 
-from labelsift import clean
+from sketch_vision import clean
 
 
 def test_every_mistake_is_reported_once_and_good_photos_stay(folder, make_scene, colour_embed):

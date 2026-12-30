@@ -1,8 +1,8 @@
-# LabelSift
+# Fine-Tuning a Vision Model to Understand Sketches
 
-**Computer vision that turns drawing videos into training data, fine-tunes a model to understand sketches, and runs with no internet.**
+**Computer vision that finds sketches in videos with OWL and CLIP, fine-tunes a model on them, and runs with no internet.**
 
-[![Tests](https://github.com/fahadzubair/labelsift/actions/workflows/tests.yml/badge.svg)](https://github.com/fahadzubair/labelsift/actions/workflows/tests.yml)
+[![Tests](https://github.com/fahadzubair/sketch-vision-fine-tuning/actions/workflows/tests.yml/badge.svg)](https://github.com/fahadzubair/sketch-vision-fine-tuning/actions/workflows/tests.yml)
 
 ![Drawings found in videos, cleaned up, and new drawings named by the model before and after fine-tuning](docs/sketches.png)
 
@@ -59,10 +59,10 @@ Nothing is thrown away silently. Every video gets a line in a [report](results/s
 |---|---|---|---|
 | Nothing yet (the photo model as it comes) | 13% | 71% | 95% |
 | Every bright frame, the simple way | 45% | 81% | 98% |
-| **LabelSift's sketches** | **84%** | **84%** | **97%** |
+| **The sketches this pipeline found** | **84%** | **84%** | **97%** |
 | Perfect sketches, using the answer key | 86% | 85% | 97% |
 
-LabelSift's sketches taught the model almost as much as perfect ones would. The simple way used nearly five times as many pictures and learned far less, so **better data beat more data**.
+The sketches it found taught the model almost as much as perfect ones would. The simple way used nearly five times as many pictures and learned far less, so **better data beat more data**.
 
 # For engineers
 
@@ -97,7 +97,7 @@ There are 49 automated tests. I also broke the new code on purpose in 26 places 
 In a closed environment you can't install a library or download a model, and anything forgotten means another trip. So one command packs everything:
 
 ```bash
-uv run python -m labelsift.bundle --for linux   # or linux-arm, mac
+uv run python -m sketch_vision.bundle --for linux   # or linux-arm, mac
 ```
 
 ```mermaid
@@ -116,14 +116,14 @@ This is proven, not promised. On every change, GitHub packs the folder, switches
 
 ## Cleaning a photo collection too
 
-LabelSift also checks collections you already have, for spoiled photos, copies, wrong labels, and photos that leaked from the test set.
+The project also checks collections you already have, for spoiled photos, copies, wrong labels, and photos that leaked from the test set.
 
 I planted 1,700 mistakes in a collection of satellite photos and kept the answer key hidden. It found **90%** of them and wrongly removed 1.9% of the good photos. A model trained on the cleaned collection got 94.8% right, up from 93.8%, with 26% fewer photos.
 
 <details>
 <summary>Show the details</summary>
 
-![Examples of spoiled photos, copies and wrong labels that LabelSift found](docs/found.png)
+![Examples of spoiled photos, copies and wrong labels that were found](docs/found.png)
 
 | Planted mistake | Found |
 |---|---|
@@ -137,7 +137,7 @@ I planted 1,700 mistakes in a collection of satellite photos and kept the answer
 |---|---|---|
 | The messy collection | 5,900 | 93.8% |
 | Photos removed at random | 4,339 | 92.2% |
-| **Cleaned by LabelSift** | **4,339** | **94.8%** |
+| **Cleaned by this project** | **4,339** | **94.8%** |
 | Every mistake removed, using the answer key | 4,250 | 95.6% |
 
 - **A calm lake looks like a blurred photo.** Comparing detail with the photo's own contrast keeps the lakes.
@@ -166,8 +166,8 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and about
 
 ```bash
 uv sync
-uv run python -m labelsift.fetch models
-uv run python -m labelsift.extract samples my-sketches
+uv run python -m sketch_vision.fetch models
+uv run python -m sketch_vision.extract samples my-sketches
 ```
 
 It looks at four sample videos and keeps drawings from three. The fourth is filed under the wrong subject. For your own videos, use one folder per subject, such as `my-videos/crab/lesson.mp4`.
@@ -175,15 +175,15 @@ It looks at four sample videos and keeps drawings from three. The fourth is file
 **To clean a photo collection**, sorted into one folder per label:
 
 ```bash
-uv run python -m labelsift.clean my-photos report.csv
+uv run python -m sketch_vision.clean my-photos report.csv
 ```
 
 **To repeat the experiments.** These took about 65 and 10 minutes on an Apple M3 Pro:
 
 ```bash
-uv run python -m labelsift.fetch
-uv run python -m labelsift.sketch_experiment
-uv run python -m labelsift.experiment
+uv run python -m sketch_vision.fetch
+uv run python -m sketch_vision.sketch_experiment
+uv run python -m sketch_vision.experiment
 ```
 
 Run the tests with `uv run pytest`.
@@ -201,6 +201,6 @@ Run the tests with `uv run pytest`.
 
 In the last quarter of 2025 I spent two months building an image data curation and fine-tuning pipeline for a client. We fine-tuned a vision model on sketches, used OWL and CLIP to pull the sketches out, and packaged every tool to run inside the client's environment, which had no internet access.
 
-The client is confidential. LabelSift is a new project from December 2026 on the same kind of problem. All the code is new, and no client data is used.
+The client is confidential. This is a new project from December 2026 on the same kind of problem. All the code is new, and no client data is used.
 
 **Data:** drawings from [TU-Berlin sketches](https://huggingface.co/datasets/kmewhort/tu-berlin-svgs) by Eitz, Hays and Alexa (CC BY 4.0), photos from [Caltech-101](https://data.caltech.edu/records/mzrjq-6wc02) by Li, Andreeto, Ranzato and Perona (CC BY 4.0) and [EuroSAT](https://zenodo.org/records/7711810) by Helber, Bischke, Dengel and Borth (MIT). The second test uses [ImageNet-Sketch](https://github.com/HaohanWang/ImageNet-Sketch) by Wang, Ge, Lipton and Xing. **Models:** [OWL-ViT](https://huggingface.co/google/owlvit-base-patch32), [CLIP](https://huggingface.co/openai/clip-vit-base-patch32) and [ResNet](https://pytorch.org/vision/stable/models.html).

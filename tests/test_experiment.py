@@ -4,7 +4,7 @@ from collections import Counter
 import numpy as np
 import torch
 
-from labelsift import data, experiment, mess, train
+from sketch_vision import data, experiment, mess, train
 
 
 def row(file, fault, source, truth="a"):

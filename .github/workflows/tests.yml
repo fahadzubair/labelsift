@@ -28,18 +28,18 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: models
-          key: models-${{ hashFiles('labelsift/fetch.py') }}
+          key: models-${{ hashFiles('sketch_vision/fetch.py') }}
       - name: Pack everything into one folder
         run: |
           uv sync --locked
-          uv run python -m labelsift.bundle --for linux
+          uv run python -m sketch_vision.bundle --for linux
       - name: Install and run it with the network switched off
         run: |
           docker run --rm --network none -v "$PWD/bundle:/bundle:ro" python:3.13-slim sh -euc '
             if python3 -c "import urllib.request as u; u.urlopen(\"https://github.com\", timeout=5)" 2>/dev/null; then echo "The network is on"; exit 1; fi
-            sh /bundle/install.sh /labelsift
-            cd /labelsift
-            .venv/bin/python -m labelsift.extract samples sketches
+            sh /bundle/install.sh /sketch-vision
+            cd /sketch-vision
+            .venv/bin/python -m sketch_vision.extract samples sketches
             cat sketches/report.csv
             test "$(ls sketches/*/*.png | wc -l)" -eq 6
             grep -q "camera/wrong-subject.mp4,wrong subject" sketches/report.csv

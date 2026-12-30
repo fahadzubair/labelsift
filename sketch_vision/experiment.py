@@ -1,7 +1,7 @@
 """Makes a messy collection, cleans it, checks the cleaning, and measures its effect.
 
-    python -m labelsift.experiment            the reported results
-    python -m labelsift.experiment --practice the collection the settings were chosen on
+    python -m sketch_vision.experiment            the reported results
+    python -m sketch_vision.experiment --practice the collection the settings were chosen on
 """
 import argparse
 import csv

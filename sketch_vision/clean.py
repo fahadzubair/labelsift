@@ -1,6 +1,6 @@
 """Checks a folder of photos sorted into one sub-folder per label.
 
-    python -m labelsift.clean my-photos report.csv
+    python -m sketch_vision.clean my-photos report.csv
 
 Nothing is deleted. The report lists each photo to remove, why, and what to
 look at, so a person can disagree.

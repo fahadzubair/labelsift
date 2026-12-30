@@ -4,7 +4,7 @@ import cv2
 import numpy as np
 import pytest
 
-from labelsift import extract
+from sketch_vision import extract
 
 PAGE, DRAWING, POSTER = [20, 20, 140, 180], [40, 40, 100, 120], [200, 40, 260, 90]
 
