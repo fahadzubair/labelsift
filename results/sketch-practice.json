@@ -1,0 +1,304 @@
+{
+  "extraction": {
+    "videos": 100,
+    "frames": 1400,
+    "frames_with_a_finished_drawing": 300,
+    "kept": 172,
+    "kept_good_crop": 166,
+    "kept_good_crop_and_right_subject": 160,
+    "videos_kept": 86,
+    "wrong_subject_videos": 13,
+    "wrong_subject_videos_caught": 10,
+    "right_videos_lost_as_wrong": 4
+  },
+  "test_pictures": {
+    "new_drawings": 300,
+    "photos": 276
+  },
+  "before_fine_tuning": {
+    "new_drawings": 13.33,
+    "new_drawings_by_subject": {
+      "airplane": 0.0,
+      "ant": 53.3,
+      "butterfly": 0.0,
+      "camera": 40.0,
+      "crab": 0.0,
+      "crocodile": 6.7,
+      "elephant": 0.0,
+      "hedgehog": 0.0,
+      "kangaroo": 0.0,
+      "laptop": 73.3,
+      "lobster": 0.0,
+      "panda": 0.0,
+      "piano": 20.0,
+      "pizza": 0.0,
+      "rooster": 0.0,
+      "sailboat": 0.0,
+      "scorpion": 13.3,
+      "sea turtle": 0.0,
+      "strawberry": 13.3,
+      "umbrella": 46.7
+    },
+    "photos": 95.29,
+    "photos_by_subject": {
+      "airplane": 100.0,
+      "ant": 100.0,
+      "butterfly": 60.0,
+      "camera": 100.0,
+      "crab": 86.7,
+      "crocodile": 93.3,
+      "elephant": 100.0,
+      "hedgehog": 100.0,
+      "kangaroo": 100.0,
+      "laptop": 100.0,
+      "lobster": 100.0,
+      "panda": 87.5,
+      "piano": 100.0,
+      "pizza": 86.7,
+      "rooster": 100.0,
+      "sailboat": 100.0,
+      "scorpion": 100.0,
+      "sea turtle": 100.0,
+      "strawberry": 100.0,
+      "umbrella": 93.3
+    }
+  },
+  "fine_tuned_on": {
+    "bright_frames": {
+      "pictures": 780,
+      "new_drawings": {
+        "runs": [
+          28.0
+        ],
+        "average": 28.0,
+        "by_subject": {
+          "airplane": 6.7,
+          "ant": 40.0,
+          "butterfly": 33.3,
+          "camera": 33.3,
+          "crab": 6.7,
+          "crocodile": 0.0,
+          "elephant": 46.7,
+          "hedgehog": 0.0,
+          "kangaroo": 26.7,
+          "laptop": 53.3,
+          "lobster": 6.7,
+          "panda": 73.3,
+          "piano": 46.7,
+          "pizza": 0.0,
+          "rooster": 20.0,
+          "sailboat": 53.3,
+          "scorpion": 0.0,
+          "sea turtle": 0.0,
+          "strawberry": 13.3,
+          "umbrella": 100.0
+        }
+      },
+      "photos": {
+        "runs": [
+          98.19
+        ],
+        "average": 98.19,
+        "by_subject": {
+          "airplane": 100.0,
+          "ant": 91.7,
+          "butterfly": 93.3,
+          "camera": 100.0,
+          "crab": 93.3,
+          "crocodile": 100.0,
+          "elephant": 100.0,
+          "hedgehog": 100.0,
+          "kangaroo": 100.0,
+          "laptop": 100.0,
+          "lobster": 100.0,
+          "panda": 100.0,
+          "piano": 100.0,
+          "pizza": 100.0,
+          "rooster": 100.0,
+          "sailboat": 100.0,
+          "scorpion": 86.7,
+          "sea turtle": 100.0,
+          "strawberry": 100.0,
+          "umbrella": 100.0
+        }
+      }
+    },
+    "extracted_without_photos": {
+      "pictures": 172,
+      "new_drawings": {
+        "runs": [
+          61.33
+        ],
+        "average": 61.33,
+        "by_subject": {
+          "airplane": 80.0,
+          "ant": 86.7,
+          "butterfly": 6.7,
+          "camera": 86.7,
+          "crab": 73.3,
+          "crocodile": 53.3,
+          "elephant": 53.3,
+          "hedgehog": 20.0,
+          "kangaroo": 66.7,
+          "laptop": 100.0,
+          "lobster": 0.0,
+          "panda": 46.7,
+          "piano": 100.0,
+          "pizza": 40.0,
+          "rooster": 93.3,
+          "sailboat": 100.0,
+          "scorpion": 33.3,
+          "sea turtle": 6.7,
+          "strawberry": 80.0,
+          "umbrella": 100.0
+        }
+      },
+      "photos": {
+        "runs": [
+          10.14
+        ],
+        "average": 10.14,
+        "by_subject": {
+          "airplane": 0.0,
+          "ant": 0.0,
+          "butterfly": 0.0,
+          "camera": 26.7,
+          "crab": 0.0,
+          "crocodile": 0.0,
+          "elephant": 6.7,
+          "hedgehog": 66.7,
+          "kangaroo": 6.7,
+          "laptop": 13.3,
+          "lobster": 0.0,
+          "panda": 12.5,
+          "piano": 26.7,
+          "pizza": 0.0,
+          "rooster": 0.0,
+          "sailboat": 0.0,
+          "scorpion": 6.7,
+          "sea turtle": 13.3,
+          "strawberry": 0.0,
+          "umbrella": 13.3
+        }
+      }
+    },
+    "extracted": {
+      "pictures": 172,
+      "new_drawings": {
+        "runs": [
+          61.33
+        ],
+        "average": 61.33,
+        "by_subject": {
+          "airplane": 66.7,
+          "ant": 86.7,
+          "butterfly": 26.7,
+          "camera": 100.0,
+          "crab": 66.7,
+          "crocodile": 26.7,
+          "elephant": 40.0,
+          "hedgehog": 53.3,
+          "kangaroo": 80.0,
+          "laptop": 100.0,
+          "lobster": 13.3,
+          "panda": 46.7,
+          "piano": 86.7,
+          "pizza": 66.7,
+          "rooster": 100.0,
+          "sailboat": 73.3,
+          "scorpion": 20.0,
+          "sea turtle": 6.7,
+          "strawberry": 66.7,
+          "umbrella": 100.0
+        }
+      },
+      "photos": {
+        "runs": [
+          96.74
+        ],
+        "average": 96.74,
+        "by_subject": {
+          "airplane": 100.0,
+          "ant": 91.7,
+          "butterfly": 93.3,
+          "camera": 100.0,
+          "crab": 73.3,
+          "crocodile": 93.3,
+          "elephant": 100.0,
+          "hedgehog": 100.0,
+          "kangaroo": 100.0,
+          "laptop": 100.0,
+          "lobster": 90.9,
+          "panda": 100.0,
+          "piano": 100.0,
+          "pizza": 100.0,
+          "rooster": 100.0,
+          "sailboat": 100.0,
+          "scorpion": 93.3,
+          "sea turtle": 100.0,
+          "strawberry": 100.0,
+          "umbrella": 100.0
+        }
+      }
+    },
+    "perfect": {
+      "pictures": 200,
+      "new_drawings": {
+        "runs": [
+          66.33
+        ],
+        "average": 66.33,
+        "by_subject": {
+          "airplane": 86.7,
+          "ant": 60.0,
+          "butterfly": 100.0,
+          "camera": 100.0,
+          "crab": 66.7,
+          "crocodile": 40.0,
+          "elephant": 40.0,
+          "hedgehog": 53.3,
+          "kangaroo": 86.7,
+          "laptop": 100.0,
+          "lobster": 33.3,
+          "panda": 53.3,
+          "piano": 86.7,
+          "pizza": 53.3,
+          "rooster": 93.3,
+          "sailboat": 60.0,
+          "scorpion": 13.3,
+          "sea turtle": 33.3,
+          "strawberry": 66.7,
+          "umbrella": 100.0
+        }
+      },
+      "photos": {
+        "runs": [
+          97.46
+        ],
+        "average": 97.46,
+        "by_subject": {
+          "airplane": 100.0,
+          "ant": 91.7,
+          "butterfly": 100.0,
+          "camera": 100.0,
+          "crab": 80.0,
+          "crocodile": 93.3,
+          "elephant": 100.0,
+          "hedgehog": 100.0,
+          "kangaroo": 100.0,
+          "laptop": 100.0,
+          "lobster": 90.9,
+          "panda": 100.0,
+          "piano": 100.0,
+          "pizza": 100.0,
+          "rooster": 100.0,
+          "sailboat": 100.0,
+          "scorpion": 93.3,
+          "sea turtle": 100.0,
+          "strawberry": 100.0,
+          "umbrella": 100.0
+        }
+      }
+    }
+  }
+}
