@@ -7,6 +7,7 @@ import io
 import re
 import tarfile
 import zipfile
+from collections import Counter
 from functools import cache
 
 import numpy as np
@@ -66,14 +67,17 @@ def drawings(folder=SOURCES) -> dict[str, list[list[np.ndarray]]]:
 
 
 @cache
-def photos(folder=SOURCES) -> dict[str, list[Image.Image]]:
-    """Returns {subject: ordinary photos of it}. They play the reference photo in a drawing lesson."""
+def photos(start=0, stop=30, folder=SOURCES) -> dict[str, list[Image.Image]]:
+    """Returns {subject: ordinary photos of it}. The first 30 play the reference photo in a drawing lesson."""
     name_of = {f: name for name, (_, f, _) in SUBJECTS.items()}
-    found = {name: [] for name in SUBJECTS}
+    found, seen = {name: [] for name in SUBJECTS}, Counter()
     with zipfile.ZipFile(folder / "caltech-101.zip") as z:
         with tarfile.open(fileobj=io.BytesIO(z.read("caltech-101/101_ObjectCategories.tar.gz"))) as t:
             for file in t:
                 kind = file.name.split("/")[1] if file.name.endswith(".jpg") else None
-                if kind in name_of and len(found[name_of[kind]]) < 30:
+                if kind not in name_of:
+                    continue
+                seen[kind] += 1
+                if start < seen[kind] <= stop:
                     found[name_of[kind]].append(Image.open(t.extractfile(file)).convert("RGB"))
     return found

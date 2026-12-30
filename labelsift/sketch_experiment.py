@@ -2,9 +2,10 @@
 
     python -m labelsift.sketch_experiment             the reported results
     python -m labelsift.sketch_experiment --practice  the videos the settings were chosen on
+    add --reuse to only repeat the fine-tuning, on the sketches found last time
 
-The model is tested on drawings by people whose drawings were never filmed, and
-on ImageNet-Sketch, which other researchers collected from the internet.
+The model is tested on drawings that were never filmed, on ordinary photos to see
+what it forgot, and on ImageNet-Sketch, which other researchers collected.
 """
 import argparse
 import io
@@ -78,6 +79,11 @@ def internet_sketches():
     return np.stack(pictures), np.array(y)
 
 
+def photos(start, stop):
+    chosen = [(tune.fit(extract.square(np.asarray(p))), NAMES.index(s)) for s, some in sketches.photos(start, stop).items() for p in some]
+    return np.stack([p for p, _ in chosen]), np.array([y for _, y in chosen])
+
+
 def bright_frames(folder: Path):
     """The simple way: keep every bright frame, because paper is white. Label it by its folder."""
     pictures, y = [], []
@@ -110,16 +116,20 @@ def perfect(folder: Path, key: dict):
     return np.stack(pictures), np.array(y)
 
 
-def run(group: str, seeds):
-    folder = DATA / f"sketch-{group}"
-    videos.make(group, {s: list(FILM[group]) for s in NAMES}, folder)
-    report = extract.extract(folder / "videos", folder / "sketches")
-    key = json.loads((folder / "answer_key.json").read_text())  # Opened only now, after the extraction is done.
-    result = {"extraction": score(key, report)}
+def run(group: str, seeds, reuse=False):
+    folder, saved = DATA / f"sketch-{group}", RESULTS / f"sketch-{group}.json"
+    if reuse:
+        result = {"extraction": json.loads(saved.read_text())["extraction"]}
+    else:
+        videos.make(group, {s: list(FILM[group]) for s in NAMES}, folder)
+        report = extract.extract(folder / "videos", folder / "sketches")
+        result = {"extraction": score(json.loads((folder / "answer_key.json").read_text()), report)}  # Opened only now, after the extraction
+    key = json.loads((folder / "answer_key.json").read_text())
     print(json.dumps(result, indent=1), flush=True)
 
     every = sketches.drawings()
-    tests = {"new_drawings": (np.stack([drawn(every[s][n]) for s in NAMES for n in TEST[group]]), np.repeat(np.arange(len(NAMES)), len(TEST[group])))}
+    tests = {"new_drawings": (np.stack([drawn(every[s][n]) for s in NAMES for n in TEST[group]]), np.repeat(np.arange(len(NAMES)), len(TEST[group]))),
+             "photos": photos(30, 45)}
     if group == "final":
         tests["imagenet_sketch"] = internet_sketches()
 
@@ -134,10 +144,12 @@ def run(group: str, seeds):
     before = measure(tune.photo_model().to(tune.device()), [c for _, _, c in sketches.SUBJECTS.values()])
     result |= {"test_pictures": {n: len(y) for n, (_, y) in tests.items()}, "before_fine_tuning": before, "fine_tuned_on": {}}
     print("before", {n: before[n] for n in tests}, flush=True)
-    for name, (pictures, y) in {"bright_frames": bright_frames(folder), "extracted": extracted(folder), "perfect": perfect(folder, key)}.items():
+    found, old = extracted(folder), photos(0, 30)
+    lessons = {"bright_frames": (bright_frames(folder), old), "extracted_without_photos": (found, None), "extracted": (found, old), "perfect": (perfect(folder, key), old)}
+    for name, ((pictures, y), keep) in lessons.items():
         runs = []
         for seed in seeds:
-            model = tune.fine_tune(pictures, y, seed)
+            model = tune.fine_tune(pictures, y, seed, keep)
             runs.append(measure(model))
             print(name, seed, {n: runs[-1][n] for n in tests}, flush=True)
             if name == "extracted" and seed == seeds[0]:
@@ -146,11 +158,13 @@ def run(group: str, seeds):
             n: {"runs": [r[n] for r in runs], "average": round(statistics.mean(r[n] for r in runs), 2),
                 "by_subject": {s: round(statistics.mean(r[f"{n}_by_subject"][s] for r in runs), 1) for s in NAMES}} for n in tests}
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / f"sketch-{group}.json").write_text(json.dumps(result, indent=2) + "\n")
+    saved.write_text(json.dumps(result, indent=2) + "\n")
     (RESULTS / f"sketch-{group}-report.csv").write_text((folder / "sketches" / "report.csv").read_text())
 
 
 if __name__ == "__main__":
     ask = argparse.ArgumentParser()
     ask.add_argument("--practice", action="store_true")
-    run("practice", range(1)) if ask.parse_args().practice else run("final", range(3))
+    ask.add_argument("--reuse", action="store_true")
+    given = ask.parse_args()
+    run("practice", range(1), given.reuse) if given.practice else run("final", range(3), given.reuse)

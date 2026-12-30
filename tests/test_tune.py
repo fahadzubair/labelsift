@@ -29,6 +29,21 @@ def test_fine_tuning_learns_shapes_it_has_not_seen():
     assert (tune.answers(model, pictures) == y).mean() > 0.9
 
 
+def test_half_of_every_lesson_is_photos():
+    """Sketches are all white here and photos all black, so we can count what the model is shown."""
+    white, black = np.full((9, 64, 64, 3), 255, np.uint8), np.zeros((5, 64, 64, 3), np.uint8)
+    for photos, expected in ((None, 0), ((black, [0, 1, 0, 1, 1]), tune.BATCH // 2)):
+        model, dark = tiny(), []
+        model.register_forward_pre_hook(lambda _, x: dark.append(int((x[0].mean((1, 2, 3)) < 0).sum())))
+        tune.fine_tune(white, np.arange(9) % 2, seed=0, photos=photos, steps=3, model=model)
+        assert dark == [expected] * 3
+
+
+def test_rare_subjects_get_the_same_share():
+    share = tune._shares(np.array([0, 0, 0, 1]))
+    assert np.allclose(share, [1 / 6, 1 / 6, 1 / 6, 1 / 2])
+
+
 def test_varying_a_sketch_moves_it_but_keeps_it():
     pictures, _ = shapes(8, 2)
     batch = tune.to_tensor(pictures)

@@ -3,6 +3,9 @@
 The model learned from a million photos, so it looks for fur, skin and shine. A
 sketch has none of those. Fine-tuning teaches it to go by shape instead.
 
+Taught with sketches alone, it forgets photos almost completely. So half of each
+lesson is photos, and it learns the new thing without losing the old one.
+
 Every run takes the same number of steps, whichever collection it learns from.
 """
 import cv2
@@ -16,6 +19,7 @@ from .sketches import SUBJECTS
 
 SIZE = 224
 STEPS, BATCH = 300, 32
+PHOTOS = 0.5  # Share of each lesson that is ordinary photos, so the model doesn't forget them
 RATE, NEW_RATE = 1e-4, 1e-3  # The last layer is new, so it learns faster than the rest
 
 
@@ -55,23 +59,32 @@ def _vary(batch, pick):
     return torch.nn.functional.grid_sample(batch, grid.to(batch.device), padding_mode="border", align_corners=False)
 
 
-def fine_tune(pictures, y, seed, steps=STEPS, model=None):
+def _shares(y):
+    """Each subject gets the same share of the lessons, however many pictures it has."""
+    share = 1 / np.bincount(y)[y]
+    return share / share.sum()
+
+
+def fine_tune(pictures, y, seed, photos=None, steps=STEPS, model=None):
+    """`photos` is (pictures, y) of ordinary photos to keep in the lessons."""
     torch.manual_seed(seed)
     pick = np.random.default_rng(seed)
     where = device()
     model = (model or new_model()).to(where).train()
-    y = torch.as_tensor(np.asarray(y))
+    groups = [(pictures, np.asarray(y), BATCH)]
+    if photos:
+        n = round(BATCH * PHOTOS)
+        groups = [(pictures, np.asarray(y), BATCH - n), (photos[0], np.asarray(photos[1]), n)]
     last = list(model.fc.parameters())
     body = [p for name, p in model.named_parameters() if not name.startswith("fc.")]
     best = torch.optim.AdamW([{"params": body, "lr": RATE}, {"params": last, "lr": NEW_RATE}], weight_decay=0.05)
     pace = torch.optim.lr_scheduler.OneCycleLR(best, [RATE, NEW_RATE], total_steps=steps)
-    # Each subject gets the same share of the lessons, however many sketches it has.
-    count = np.bincount(y, minlength=int(y.max()) + 1)
-    share = 1 / count[y.numpy()]
     for _ in range(steps):
-        now = pick.choice(len(y), BATCH, p=share / share.sum())
-        batch = _vary(to_tensor(pictures[now]).to(where), pick)
-        loss = torch.nn.functional.cross_entropy(model(batch), y[now].to(where), label_smoothing=0.1)
+        rows = [pick.choice(len(labels), n, p=_shares(labels)) for _, labels, n in groups]
+        batch = np.concatenate([some[now] for (some, _, _), now in zip(groups, rows)])
+        right = torch.as_tensor(np.concatenate([labels[now] for (_, labels, _), now in zip(groups, rows)]))
+        batch = _vary(to_tensor(batch).to(where), pick)
+        loss = torch.nn.functional.cross_entropy(model(batch), right.to(where), label_smoothing=0.1)
         best.zero_grad()
         loss.backward()
         best.step()
