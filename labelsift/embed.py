@@ -5,7 +5,9 @@ numbers that are close together, which is what the checks rely on.
 """
 import numpy as np
 import torch
-from torchvision.models import ResNet50_Weights, resnet50
+from torchvision.models import resnet50
+
+from .fetch import need
 
 MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
 
@@ -23,7 +25,8 @@ def to_tensor(photos, size=None):
 
 @torch.inference_mode()
 def embed(photos, batch=128):
-    model = resnet50(weights=ResNet50_Weights.DEFAULT)
+    model = resnet50()
+    model.load_state_dict(torch.load(need("models/resnet/resnet50-11ad3fa6.pth"), weights_only=True))
     model.fc = torch.nn.Identity()
     model.eval().to(device())
     out = [model(to_tensor(photos[i:i + batch], 128).to(device())).cpu() for i in range(0, len(photos), batch)]
