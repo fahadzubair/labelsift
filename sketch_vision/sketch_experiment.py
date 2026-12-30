@@ -1,7 +1,7 @@
 """Films lessons, extracts the sketches, fine-tunes on them, and measures both steps.
 
-    python -m labelsift.sketch_experiment             the reported results
-    python -m labelsift.sketch_experiment --practice  the videos the settings were chosen on
+    python -m sketch_vision.sketch_experiment             the reported results
+    python -m sketch_vision.sketch_experiment --practice  the videos the settings were chosen on
     add --reuse to only repeat the fine-tuning, on the sketches found last time
 
 The model is tested on drawings that were never filmed, on ordinary photos to see

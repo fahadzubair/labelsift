@@ -3,7 +3,7 @@ import re
 
 import pytest
 
-from labelsift import fetch
+from sketch_vision import fetch
 
 
 @pytest.fixture
@@ -29,7 +29,7 @@ def test_a_changed_file_is_refused_and_not_left_behind(packing_list):
 
 
 def test_a_missing_file_says_what_to_do(tmp_path):
-    with pytest.raises(FileNotFoundError, match="python -m labelsift.fetch"):
+    with pytest.raises(FileNotFoundError, match="python -m sketch_vision.fetch"):
         fetch.need("models/owl/model.safetensors", tmp_path)
 
 

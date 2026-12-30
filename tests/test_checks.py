@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from PIL import Image, ImageEnhance, ImageFilter
 
-from labelsift import checks
+from sketch_vision import checks
 
 
 def stack(*photos):

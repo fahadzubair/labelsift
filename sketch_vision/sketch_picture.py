@@ -1,6 +1,6 @@
 """Draws the README picture from the final run: what was found, and what the model learned.
 
-    python -m labelsift.sketch_picture
+    python -m sketch_vision.sketch_picture
 """
 import csv
 import random

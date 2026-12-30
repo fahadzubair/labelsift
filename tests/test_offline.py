@@ -5,8 +5,8 @@ import sys
 
 import pytest
 
-from labelsift import bundle
-from labelsift.fetch import ROOT, fingerprint
+from sketch_vision import bundle
+from sketch_vision.fetch import ROOT, fingerprint
 
 LIST = """numpy==2.6.0
 colorama==0.4.6 ; sys_platform == 'win32'
@@ -56,11 +56,11 @@ def test_packing_never_empties_a_folder_it_did_not_make(tmp_path):
 
 
 def test_the_rest_of_the_code_cannot_download():
-    for path in (ROOT / "labelsift").glob("*.py"):
+    for path in (ROOT / "sketch_vision").glob("*.py"):
         if path.name not in ("fetch.py", "bundle.py"):
             assert not re.search(r"urllib|requests\.|httpx|weights=\w+_Weights", path.read_text()), path.name
 
 
 def test_the_model_library_is_told_to_stay_offline():
-    ask = "import labelsift.vision, huggingface_hub.constants as c; print(c.HF_HUB_OFFLINE)"
+    ask = "import sketch_vision.vision, huggingface_hub.constants as c; print(c.HF_HUB_OFFLINE)"
     assert subprocess.run([sys.executable, "-c", ask], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip() == "True"

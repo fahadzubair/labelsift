@@ -1,9 +1,9 @@
 """The packing list: every model and data file the project uses.
 
-    python -m labelsift.fetch          everything, about 2 GB
-    python -m labelsift.fetch models   only the models, about 1.4 GB
+    python -m sketch_vision.fetch          everything, about 2 GB
+    python -m sketch_vision.fetch models   only the models, about 1.4 GB
 
-This is the only part of LabelSift that uses the internet. Everything else reads
+This is the only part of the project that uses the internet. Everything else reads
 these files from disk, so it also runs where there is no connection. Each file
 is pinned to one exact version and checked against its fingerprint (SHA-256).
 """
@@ -155,7 +155,7 @@ def need(name: str, root=ROOT) -> Path:
     """The path of a file we rely on, or a helpful message. Never downloads."""
     path = root / name
     if not path.exists():
-        raise FileNotFoundError(f"{name} is missing. On a computer with internet, run: python -m labelsift.fetch")
+        raise FileNotFoundError(f"{name} is missing. On a computer with internet, run: python -m sketch_vision.fetch")
     return path
 
 

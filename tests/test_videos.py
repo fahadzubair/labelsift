@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 import pytest
 
-from labelsift import extract, sketches, videos
+from sketch_vision import extract, sketches, videos
 
 BOX = [np.array([[0, 0], [1, 0], [1, 1]], float), np.array([[1, 1], [0, 1], [0, 0]], float)]
 SVG = '<svg><path id="0" d="M10 10 L30 10 "/><path id="1" d="M30 10 C30 10 30 50 10 50 "/></svg>'

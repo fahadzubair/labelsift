@@ -1,6 +1,6 @@
 """Draws examples of what was removed from the final collection, and why.
 
-    python -m labelsift.picture
+    python -m sketch_vision.picture
 """
 import csv
 import random

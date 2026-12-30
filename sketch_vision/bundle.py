@@ -1,7 +1,7 @@
 """Packs everything into one folder that installs and runs with no internet.
 
-    python -m labelsift.bundle            for a Linux server
-    python -m labelsift.bundle --for mac  or linux-arm
+    python -m sketch_vision.bundle            for a Linux server
+    python -m sketch_vision.bundle --for mac  or linux-arm
 
 Run it on a computer with internet, carry the `bundle` folder across, then run
 `sh install.sh` on the other side. The folder holds the models, every library as
@@ -25,10 +25,10 @@ COMPUTERS = {
 }
 PYTHON = "3.13"
 INSTALL = """#!/bin/sh
-# Installs LabelSift from this folder. Never uses the internet.
+# Installs the project from this folder. Never uses the internet.
 set -eu
 cd "$(dirname "$0")"
-home="${1:-$HOME/labelsift}"
+home="${1:-$HOME/sketch-vision}"
 python="${PYTHON:-python3}"
 "$python" -c 'import sys; sys.exit(sys.version_info[:2] != (3, 13))' || { echo "This bundle needs Python 3.13. Point to it with PYTHON=/path/to/python3.13"; exit 1; }
 
@@ -41,8 +41,8 @@ mkdir -p "$home"
 "$home/.venv/bin/pip" install --quiet --disable-pip-version-check --no-index --find-links libraries -r requirements.txt
 
 echo "3/3 Copying the code and the models"
-cp -R labelsift models samples "$home/"
-echo "Ready. Try: cd $home && .venv/bin/python -m labelsift.extract samples sketches"
+cp -R sketch_vision models samples "$home/"
+echo "Ready. Try: cd $home && .venv/bin/python -m sketch_vision.extract samples sketches"
 """
 CHECK = '''"""Compares every file with the fingerprint it had when it was packed."""
 import hashlib
@@ -106,7 +106,7 @@ def pack(out: Path, computer: str, root=ROOT):
         fetch(name, root)
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(need(name, root), out / name)
-    for folder in ("labelsift", "samples"):
+    for folder in ("sketch_vision", "samples"):
         shutil.copytree(root / folder, out / folder, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
     (out / "install.sh").write_text(INSTALL)
     (out / "check.py").write_text(CHECK)
@@ -114,7 +114,7 @@ def pack(out: Path, computer: str, root=ROOT):
 
 
 if __name__ == "__main__":
-    ask = argparse.ArgumentParser(description="Pack LabelSift for a computer with no internet")
+    ask = argparse.ArgumentParser(description="Pack the project for a computer with no internet")
     ask.add_argument("--for", dest="computer", choices=COMPUTERS, default="linux")
     ask.add_argument("--out", type=Path, default=ROOT / "bundle")
     given = ask.parse_args()
