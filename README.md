@@ -60,7 +60,7 @@ Nothing is deleted. Each removal is written to a [report](results/final-report.c
 
 **A calm lake looks like a blurred photo.** Both have very little detail. A simple blur filter would have thrown away good lakes, and the model would have got worse at water. I compare detail with the photo's own contrast instead.
 
-**Copies are rarely exact.** They get cropped, brightened or saved again. My first version found only about 60% of the copied test photos. Comparing slightly cropped versions raised that to 94% on the practice set.
+**Copies are rarely exact.** They get cropped, brightened or saved again. My first version found only about 60% of the copied test photos. Comparing slightly cropped versions raised that to 93% on the practice set.
 
 **The labels can't be trusted to check themselves.** Each photo is judged by a model that was never shown that photo, so it can't just repeat a wrong label it memorised.
 
