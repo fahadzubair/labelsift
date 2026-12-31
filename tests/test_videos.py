@@ -4,7 +4,7 @@ import pytest
 
 from sketch_vision import extract, sketches, videos
 
-BOX = [np.array([[0, 0], [1, 0], [1, 1]], float), np.array([[1, 1], [0, 1], [0, 0]], float)]
+BOX = [np.linspace(a, b, 100) for a, b in (([0, 0], [1, 0]), ([1, 0], [1, 1]), ([1, 1], [0, 1]), ([0, 1], [0, 0]))]
 SVG = '<svg><path id="0" d="M10 10 L30 10 "/><path id="1" d="M30 10 C30 10 30 50 10 50 "/></svg>'
 
 
@@ -25,17 +25,19 @@ def test_a_drawing_keeps_its_strokes_order_and_shape():
 
 def test_the_answer_key_matches_what_was_filmed(filmed):
     folder, seconds = filmed
-    frames = extract.read(folder / "videos" / "crab" / "0000.mp4")
-    assert len(frames) == len(seconds) == videos.TITLE + videos.DRAWING + videos.FINISHED + videos.GOODBYE
+    frames = extract.read(folder / "videos" / "crab" / "0000.mp4", skip=0, every=1)[1]
+    assert videos.LENGTH[0] <= len(frames) == len(seconds) <= videos.LENGTH[1]
     shows = [s["shows"] for s in seconds]
-    assert shows[2] == "empty page" and shows[-3] == "finished" and shows[-1] == "text"
-    empty, done = (cv2.cvtColor(frames[i], cv2.COLOR_RGB2GRAY).astype(int) for i in (2, 11))
+    first, last = shows.index("empty page"), len(shows) - 1 - shows[::-1].index("finished")
+    assert 0 < first < last
+    assert shows.index("finished") >= 0.68 * len(shows)  # Near the end, as in a real lesson
+    empty, done = (cv2.cvtColor(frames[i], cv2.COLOR_RGB2GRAY).astype(int) for i in (first, last))
     y, x = np.nonzero(abs(empty - done) > 40)
-    assert np.allclose([x.min(), y.min(), x.max(), y.max()], seconds[11]["box"], atol=5)
+    assert np.allclose([x.min(), y.min(), x.max(), y.max()], seconds[last]["box"], atol=5)
 
 
 def test_the_drawing_grows(filmed):
-    done = [s["done"] for s in filmed[1][2:12]]
+    done = [s["done"] for s in filmed[1] if s["box"] or s["shows"] == "empty page"]
     assert done == sorted(done) and done[0] == 0 and done[-1] == 1
 
 

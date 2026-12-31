@@ -16,8 +16,9 @@ import numpy as np
 
 from . import sketches
 
-WIDTH, HEIGHT, FPS = 640, 480, 4
-TITLE, DRAWING, FINISHED, GOODBYE = 2, 7, 3, 2  # Seconds
+WIDTH, HEIGHT, FPS = 640, 480, 30
+LENGTH = (30, 60)  # Seconds
+DRAWN = 3  # The pencil moves every 3rd frame, 10 times a second
 WRONG_SUBJECT = 0.1  # Search results are not always what was searched for
 PAPERS = [(255, 255, 255), (238, 246, 250), (225, 238, 245), (205, 215, 220), (150, 185, 205)]
 INKS = [(30, 30, 30), (70, 70, 70), (95, 85, 80), (120, 60, 30), (40, 40, 130)]
@@ -72,11 +73,18 @@ def _desk(r):
     return (np.array(colour, float) + grain[..., None]).clip(0, 255).astype(np.uint8)
 
 
+def timeline(r) -> tuple[int, int, int, int]:
+    """When the title ends, the drawing is finished, the goodbye starts, and the video ends. In seconds."""
+    length = r.randint(*LENGTH)
+    return max(2, round(length * r.uniform(0.04, 0.12))), round(length * r.uniform(0.7, 0.88)), round(length * r.uniform(0.93, 1)), length
+
+
 def film(lesson: Lesson, lines, photo, folder: Path) -> list[dict]:
     """Writes one video and returns what each second of it shows."""
     r = random.Random(lesson.seed)
     beside = r.random() < 0.6  # A reference photo next to the page
     title, kind = _title(lesson, photo, r)
+    start, finished, goodbye_at, length = timeline(r)
     desk = _desk(r)
 
     # The page: tilted a little and somewhere on the desk.
@@ -101,8 +109,8 @@ def film(lesson: Lesson, lines, photo, folder: Path) -> list[dict]:
     lines = [((line - 0.5) * size) @ turn.T + centre for line in lines]
     ink, thick = r.choice(INKS), r.choice([2, 2, 3])
     total = sum(len(line) for line in lines)
-    light = np.linspace(r.uniform(0.75, 1), r.uniform(0.9, 1.1), WIDTH)[None, :, None]
-    static = np.random.default_rng(r.getrandbits(32))
+    light = np.linspace(r.uniform(0.75, 1), r.uniform(0.9, 1.1), WIDTH, dtype=np.float32)[None, :, None]
+    static = np.random.default_rng(r.getrandbits(32)).normal(0, 3, (4, HEIGHT, WIDTH, 3)).astype(np.float32)
 
     path = folder / "videos" / lesson.file
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -110,37 +118,39 @@ def film(lesson: Lesson, lines, photo, folder: Path) -> list[dict]:
     if not out.isOpened():
         raise OSError(f"Can't write {path}")
     seconds, page, drawn, everything = [], desk.copy(), 0, []
-
-    def show(frame, what, done=0.0, box=None, first=False):
-        out.write((frame * light + static.normal(0, 3, frame.shape)).clip(0, 255).astype(np.uint8))
-        if first:
-            seconds.append({"file": lesson.file, "second": len(seconds), "shows": what, "done": round(done, 2), "box": box})
-
-    for i in range(TITLE * FPS):
-        show(title, kind, first=i % FPS == 0)
-    points = [(n, k) for n, line in enumerate(lines) for k in range(len(line))]
-    for i in range((DRAWING + FINISHED) * FPS):
-        upto = min(total, int(total * i / (DRAWING * FPS)))
-        for n, k in points[drawn:upto]:
-            a, b = lines[n][max(k - 1, 0)], lines[n][k]
-            cv2.line(page, a.astype(int).tolist(), b.astype(int).tolist(), ink, thick, cv2.LINE_AA)
-            everything.append(b)
-        drawn, frame = upto, page
-        if 0 < drawn < total:  # The pencil, resting on the last point
-            frame = page.copy()
-            tip = everything[-1]
-            cv2.line(frame, tip.astype(int).tolist(), (tip + (90, 120)).astype(int).tolist(), (60, 170, 230), 9, cv2.LINE_AA)
-        box = None
-        if everything:
-            low, high = np.min(everything, 0), np.max(everything, 0)
-            box = [round(float(v), 1) for v in (*low, *high)]
-        what = "empty page" if not drawn else "finished" if drawn == total else "unfinished"
-        show(frame, what, drawn / total, box, i % FPS == 0)
     goodbye = np.full((HEIGHT, WIDTH, 3), r.choice([(255, 255, 255), (60, 60, 220), (240, 240, 240)]), np.uint8)
     _write(goodbye, "Thanks for watching!", 220, (30, 30, 30))
     _write(goodbye, "Like and subscribe", 290, (30, 30, 30), 1)
-    for i in range(GOODBYE * FPS):
-        show(goodbye, "text", first=i % FPS == 0)
+
+    points = [(n, k) for n, line in enumerate(lines) for k in range(len(line))]
+    # One second passes before the first line, so every lesson shows an empty page
+    first_line, last_line = (start + 1) * FPS, finished * FPS
+    for i in range(length * FPS):
+        if i % DRAWN == 0:
+            box, done = None, 0.0
+            if i < start * FPS:
+                frame, what = title, kind
+            elif i >= goodbye_at * FPS:
+                frame, what = goodbye, "text"
+            else:
+                upto = int(total * min(max((i - first_line) / (last_line - first_line), 0), 1))
+                for n, k in points[drawn:upto]:
+                    a, b = lines[n][max(k - 1, 0)], lines[n][k]
+                    cv2.line(page, a.astype(int).tolist(), b.astype(int).tolist(), ink, thick, cv2.LINE_AA)
+                    everything.append(b)
+                drawn, frame, done = upto, page, upto / total
+                if 0 < drawn < total:  # The pencil, resting on the last point
+                    frame = page.copy()
+                    tip = everything[-1]
+                    cv2.line(frame, tip.astype(int).tolist(), (tip + (90, 120)).astype(int).tolist(), (60, 170, 230), 9, cv2.LINE_AA)
+                if everything:
+                    low, high = np.min(everything, 0), np.max(everything, 0)
+                    box = [round(float(v), 1) for v in (*low, *high)]
+                what = "empty page" if not drawn else "finished" if drawn == total else "unfinished"
+            ready = (frame * light + static[i // DRAWN % len(static)]).clip(0, 255).astype(np.uint8)
+        out.write(ready)
+        if i % FPS == 0:
+            seconds.append({"file": lesson.file, "second": len(seconds), "shows": what, "done": round(done, 2), "box": box})
     out.release()
     return seconds
 
