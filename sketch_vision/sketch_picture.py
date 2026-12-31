@@ -36,7 +36,8 @@ def draw(out=RESULTS.parent / "docs" / "sketches.png"):
     for i, subject in enumerate(pick.sample(NAMES, ACROSS)):
         x = GAP + i * (WIDE + GAP)
         row = pick.choice([r for r in rows if r["video"].startswith(subject + "/")])
-        frame = extract.read(folder / "videos" / row["video"])[int(row["second"])]
+        seconds, frames, _ = extract.read(folder / "videos" / row["video"])
+        frame = frames[seconds.index(float(row["second"]))]
         small, scale = Image.fromarray(frame).resize((WIDE, FRAME), Image.LANCZOS), WIDE / frame.shape[1]
         ImageDraw.Draw(small).rectangle([int(row[c]) * scale for c in extract.FIELDS[4:]], outline=(26, 160, 70), width=4)
         page.paste(small, (x, top))

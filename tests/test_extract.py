@@ -19,7 +19,7 @@ def cross(frame, box, upto=1.0):
 def lesson():
     """A title, a page with a drawing that grows, a finished poster beside it, and a goodbye."""
     frames = [np.full((200, 300, 3), 250, np.uint8)]
-    for upto in (0, 0.5, 1, 1, 1):
+    for upto in (0, 0.5, 0.7, 0.9, 1, 1, 1, 1):
         desk = np.full((200, 300, 3), 90, np.uint8)
         cv2.rectangle(desk, PAGE[:2], PAGE[2:], (230, 220, 200), -1)
         cv2.rectangle(desk, (190, 30), (270, 110), (255, 255, 255), -1)
@@ -52,12 +52,12 @@ class FakeVision:
 
 @pytest.fixture
 def folder(tmp_path):
-    def save(name, frames, rate=2):
+    def save(name, frames, rate=2, each=6):
         path = tmp_path / "videos" / name
         path.parent.mkdir(parents=True, exist_ok=True)
         out = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), rate, (300, 200))
         for frame in frames:
-            for _ in range(rate):
+            for _ in range(rate * each):  # Each moment lasts 6 seconds
                 out.write(frame)
         out.release()
     save("crab/a.mp4", lesson())
@@ -67,25 +67,41 @@ def folder(tmp_path):
     return tmp_path
 
 
-def test_a_video_is_read_once_per_second(folder):
-    frames = extract.read(folder / "videos" / "crab" / "a.mp4")
-    assert len(frames) == len(lesson())
-    moments = [lesson()[i].astype(int) for i in range(4)]  # Title, empty page, half drawn, finished
-    assert [int(np.argmin([abs(f - m).mean() for m in moments])) for f in frames[:4]] == [0, 1, 2, 3]
+def test_only_1_frame_in_300_is_looked_at():
+    frames = extract.pick_frames(count=9000, rate=30)  # A 5 minute video
+    assert frames[0] == 6300 and set(np.diff(frames)) == {90}
+    assert len(frames) == 9000 / 300
 
 
-def test_only_what_is_drawn_during_the_scene_counts_as_growing():
-    frames = lesson()
-    grew = extract.growth(frames, np.array([[POSTER, DRAWING]] * len(frames), float))
+def test_a_very_short_video_still_gives_frames_to_choose_from():
+    assert len(extract.pick_frames(count=60, rate=30)) >= extract.KEEP
+    assert extract.pick_frames(count=1, rate=30) == [0]
+    assert extract.pick_frames(count=0, rate=30) == []
+
+
+def test_the_right_moments_are_read(folder):
+    seconds, frames, before = extract.read(folder / "videos" / "crab" / "a.mp4")
+    assert seconds == [42, 45, 48, 51, 54, 57]  # The last 30% of 60 seconds
+    moments = {i: lesson()[i].astype(int) for i in (0, 1, 2, 8)}
+
+    def shows(frame):
+        return min(moments, key=lambda i: abs(frame - moments[i]).mean())
+    assert [shows(f) for f in frames] == [8, 8, 8, 8, 0, 0]  # Finished, then the goodbye
+    assert shows(before[0]) == 1 and len(before) == len(extract.BEFORE)
+
+
+def test_only_what_was_drawn_during_the_scene_counts_as_growing():
+    title, empty, half, *_, done, goodbye = lesson()
+    grew = extract.growth([half, done, goodbye], np.array([[POSTER, DRAWING]] * 3, float), before=[title, empty])
     assert grew[:, 0].max() == 0
-    assert grew[1, 1] == 0 and extract.GREW < grew[2, 1] < grew[3, 1]
+    assert extract.GREW < grew[0, 1] < grew[1, 1]
 
 
 def test_the_finished_drawing_is_kept_and_the_poster_is_not(folder):
     report = extract.extract(folder / "videos", folder / "out", FakeVision(["crab", "pizza"]))
     kept = [r for r in report if r["result"] == "kept"]
-    assert [(r["video"], r["second"], r["left"]) for r in kept] == [("crab/a.mp4", 4, 40), ("crab/a.mp4", 5, 40)]
-    assert sorted(p.name for p in (folder / "out" / "crab").iterdir()) == ["a-004.png", "a-005.png"]
+    assert [(r["video"], r["second"], r["left"]) for r in kept] == [("crab/a.mp4", 48, 40), ("crab/a.mp4", 51, 40)]
+    assert sorted(p.name for p in (folder / "out" / "crab").iterdir()) == ["a-048.00.png", "a-051.00.png"]
 
 
 def test_every_video_gets_a_reason(folder):

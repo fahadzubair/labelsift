@@ -3,7 +3,11 @@
     python -m sketch_vision.extract my-videos my-sketches
 
 my-videos has one sub-folder per subject, for example my-videos/crab/lesson.mp4.
-For each video: OWL suggests where the drawing is, CLIP says which suggestion is
+Scanning every frame of every video would take days. A lesson ends with the
+finished drawing, so only the last 30% of each video is looked at, one frame
+every 3 seconds. At 30 frames a second that is 1 frame in 300.
+
+For each frame: OWL suggests where the drawing is, CLIP says which suggestion is
 a drawing and of what, and the video itself shows whether it grew on the page.
 report.csv explains every video, including the ones with nothing worth keeping.
 
@@ -18,6 +22,9 @@ import numpy as np
 from PIL import Image
 
 TYPES = {".mp4", ".mov", ".avi", ".mkv", ".webm"}
+SKIP = 0.7  # Share of the video to skip. The drawing isn't finished yet
+EVERY = 3  # Seconds between frames. Neighbouring frames show the same thing
+BEFORE = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6)  # Where to peek at the page before it was finished. No model looks at these
 NEW_SCENE = 0.25  # Share of the picture that changes when the video cuts to something else
 CHANGED = 25  # Difference in brightness, from 0 to 255, that counts as a change
 GREW = 0.02  # Share of a box that must have changed while drawing
@@ -28,37 +35,51 @@ EDGE = 6
 FIELDS = ["video", "result", "detail", "second", "left", "top", "right", "bottom"]
 
 
-def read(path: Path) -> list[np.ndarray]:
-    """One frame per second."""
+def pick_frames(count: int, rate: float, skip=SKIP, every=EVERY) -> list[int]:
+    """Which frames of a video to look at. A very short video still gives enough frames to choose from."""
+    start = min(round(count * skip), max(count - KEEP, 0))
+    step = max(1, min(round(rate * every), (count - start) // KEEP))
+    return list(range(start, count, step))
+
+
+def read(path: Path, skip=SKIP, every=EVERY):
+    """Returns the seconds looked at, those frames, and a few earlier frames to compare them with.
+
+    It jumps straight to each frame instead of reading the whole video.
+    """
     video = cv2.VideoCapture(str(path))
     try:
-        rate, frames, n = video.get(cv2.CAP_PROP_FPS) or 25, [], 0
-        while video.grab():
-            if n >= round(len(frames) * rate):
-                good, frame = video.retrieve()
-                if not good:
-                    break
-                frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
-            n += 1
-        return frames
+        rate, count = video.get(cv2.CAP_PROP_FPS) or 30, int(video.get(cv2.CAP_PROP_FRAME_COUNT))
+
+        def at(numbers):
+            for n in numbers:
+                video.set(cv2.CAP_PROP_POS_FRAMES, n)
+                good, frame = video.read()
+                if good:
+                    yield n, cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+
+        before = [frame for _, frame in at(int(count * share) for share in BEFORE)]
+        looked = list(at(pick_frames(count, rate, skip, every)))
+        return [round(n / rate, 2) for n, _ in looked], [frame for _, frame in looked], before
     finally:
         video.release()
 
 
-def growth(frames, boxes) -> np.ndarray:
-    """How much of each box changed since its scene began.
+def growth(frames, boxes, before) -> np.ndarray:
+    """How much of each box changed since we first saw its scene.
 
     A photo lying next to the page can look just like a drawing. But it is there
     from the start and never changes, and a drawing appears while we watch.
     """
-    grey = [cv2.GaussianBlur(cv2.cvtColor(f, cv2.COLOR_RGB2GRAY), (5, 5), 0).astype(int) for f in frames]
-    grew, start = np.zeros(boxes.shape[:2]), 0
-    for i, now in enumerate(grey):
-        if i and (abs(now - grey[i - 1]) > CHANGED).mean() > NEW_SCENE:
-            start = i
-        changed = abs(now - grey[start]) > CHANGED
-        for j, (left, top, right, bottom) in enumerate(boxes[i].astype(int)):
-            grew[i, j] = changed[top:bottom + 1, left:right + 1].mean()
+    grey = [cv2.GaussianBlur(cv2.cvtColor(f, cv2.COLOR_RGB2GRAY), (5, 5), 0).astype(int) for f in [*before, *frames]]
+    grew = np.zeros(boxes.shape[:2])
+    for i, now in enumerate(grey[len(before):]):
+        for earlier in grey[:len(before) + i]:
+            changed = abs(now - earlier) > CHANGED
+            if changed.mean() <= NEW_SCENE:  # The same scene, not the title or the goodbye
+                for j, (left, top, right, bottom) in enumerate(boxes[i].astype(int)):
+                    grew[i, j] = changed[top:bottom + 1, left:right + 1].mean()
+                break
     return grew
 
 
@@ -94,12 +115,12 @@ def suggest(frames, label, vision):
 
 
 def choose(sure, sketch) -> list[tuple[int, int]]:
-    """Returns [(second, which box)] for the frames worth keeping."""
+    """Returns [(which frame, which box)] for the frames worth keeping."""
     best = (sketch * np.sqrt(sure)).argmax(1)
     return [(i, int(b)) for i, b in enumerate(best) if sketch[i, b] > IS_SKETCH][-KEEP:]
 
 
-def extract(folder: Path, out: Path, vision=None) -> list[dict]:
+def extract(folder: Path, out: Path, vision=None, skip=SKIP, every=EVERY) -> list[dict]:
     videos = sorted(p for p in folder.glob("*/*") if p.suffix.lower() in TYPES)
     if not videos:
         raise ValueError(f"No videos in {folder}. Put them in one sub-folder per subject.")
@@ -110,25 +131,25 @@ def extract(folder: Path, out: Path, vision=None) -> list[dict]:
     report = []
     for video in videos:
         label, name = video.parent.name, video.relative_to(folder).as_posix()
-        frames = read(video)
+        seconds, frames, before = read(video, skip, every)
         if not frames:
             report.append({"video": name, "result": "unreadable", "detail": "the file does not open"})
             continue
         boxes, sure, sketch = suggest(frames, label, vision)
-        found = choose(sure, sketch * (growth(frames, boxes) >= GREW))
+        found = choose(sure, sketch * (growth(frames, boxes, before) >= GREW))
         if not found:
             report.append({"video": name, "result": "no drawing", "detail": "nothing that looks like a drawing grew on the page"})
             continue
-        scans = [scan(crop(frames[second], boxes[second, b])) for second, b in found]
+        scans = [scan(crop(frames[i], boxes[i, b])) for i, b in found]
         fit = vision.name(vision.look(scans))
         gap = fit.max() - fit[subjects.index(label)]
         wrong = gap > LABEL_GAP
         detail = f"looks like {subjects[fit.argmax()]} (disagreement {gap:.2f} out of 1)" if wrong else ""
-        for (second, b), picture in zip(found, scans):
-            report.append({"video": name, "result": "wrong subject" if wrong else "kept", "detail": detail, "second": second,
-                           **dict(zip(FIELDS[4:], (int(v) for v in boxes[second, b])))})
+        for (i, b), picture in zip(found, scans):
+            report.append({"video": name, "result": "wrong subject" if wrong else "kept", "detail": detail, "second": seconds[i],
+                           **dict(zip(FIELDS[4:], (int(v) for v in boxes[i, b])))})
             if not wrong:
-                path = out / label / f"{video.stem}-{second:03}.png"
+                path = out / label / f"{video.stem}-{seconds[i]:06.2f}.png"
                 path.parent.mkdir(parents=True, exist_ok=True)
                 Image.fromarray(picture).save(path)
     out.mkdir(parents=True, exist_ok=True)
