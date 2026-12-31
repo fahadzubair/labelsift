@@ -19,7 +19,7 @@ ROOT = Path(__file__).parent.parent
 MODELS, SOURCES = ROOT / "models", ROOT / "data" / "sources"
 
 _HUB = "https://huggingface.co"
-_OWL = f"{_HUB}/google/owlvit-base-patch32/resolve/cbc355fb364588351c5d51c7f74465e8e7ec6f72"
+_OWL = f"{_HUB}/google/owlv2-base-patch16-ensemble/resolve/cfd3195ba4ea9592eec887ded089f4c08eff231d"
 _CLIP = f"{_HUB}/openai/clip-vit-base-patch32/resolve/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268"
 _DRAWINGS = f"{_HUB}/datasets/kmewhort/tu-berlin-svgs/resolve/8a57a3124b980bf171ddeaecb5fb2b7a39374689/data"
 _SKETCHES = f"{_HUB}/datasets/songweig/imagenet_sketch/resolve/0d8b8b5380efe50baae075842505918ad43c88fe/data/ImageNet-Sketch.zip"
@@ -30,18 +30,22 @@ FILES = {
         "b4f5b234ecb7d7ff9c6cddb046543b4717c53fd6e9815be6c0e80cc614f51b90"),
     "data/sources/imagenet-sketch-20.zip": (_SKETCHES,
         "1793d67e66bd7b66896fb56a739de8301e5a0e3fe421aa37de7b80f8b03b9fa8"),
+    "data/sources/howto100m.parquet": (f"{_HUB}/datasets/TornadoLabs/howto100m/resolve/d9aeee0b462321f4b7b9d040df878070675513f8/captions.parquet",
+        "7b625d58832f70737a898c77c2feb2ed71ac2f6774ed935e5b4f21bf3c481687"),
+    "models/owl/added_tokens.json": (f"{_OWL}/added_tokens.json",
+        "e5dc0da35d20111e8ff3fdfc03682beca23d5f94ed74331bce81786b2636a24f"),
     "models/owl/config.json": (f"{_OWL}/config.json",
-        "b5934e0d2933194b8a85f93674e577feaa1a1ba2dc1d143b2d5e5305ff7a9d7c"),
+        "ba9df8c25a4b8461887dd0a93d9252c9cd84697fe8d49a9d8794ce409af9acb2"),
     "models/owl/merges.txt": (f"{_OWL}/merges.txt",
         "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"),
     "models/owl/model.safetensors": (f"{_OWL}/model.safetensors",
-        "4dbe0399f0b7d7c8dddf1535a98769cc30743bebc877aea681998c8d984ce52b"),
+        "e1e130b9e404cf91a75ad45644c1da9d7fa5284085eecc864266a6923efb99e7"),
     "models/owl/preprocessor_config.json": (f"{_OWL}/preprocessor_config.json",
-        "2010d320cd2c68a8bb1de69aaa8f89daf173ef17cc22a30e4baf44b2f0e9bb6e"),
+        "cf3e396635b797ee1a464e1b2836e98748f8edac19e89aaa2c93b55ac15b0064"),
     "models/owl/special_tokens_map.json": (f"{_OWL}/special_tokens_map.json",
-        "f118ab3a983206e4f32583448de6bd6aae4ee21869135cef1f5848a753cdaab6"),
+        "d6e2b9cf664efbad2d22998b8d3da986abcbeed3e0825ad33605c9401f9cf73e"),
     "models/owl/tokenizer_config.json": (f"{_OWL}/tokenizer_config.json",
-        "da35aceebeda2adf44094a5867940b09379323b9390fa9197b57044e106bfb6e"),
+        "b55cda6198e152ded427c8a9b3faf1cccf27a7fa080697a62f6ff143f511f44f"),
     "models/owl/vocab.json": (f"{_OWL}/vocab.json",
         "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"),
     "models/clip/config.json": (f"{_CLIP}/config.json",

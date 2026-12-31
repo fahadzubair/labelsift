@@ -1,4 +1,4 @@
-"""The two ready-made models that look at video frames.
+"""The two ready-made models that look at video frames: OWL v2 and CLIP.
 
 OWL finds things from a description: ask for "a hand-drawn sketch" and it
 returns boxes. CLIP scores how well a picture matches a sentence. Neither was
@@ -10,7 +10,7 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")  # Set before the import below: nev
 
 import numpy as np
 import torch
-from transformers import AutoModelForZeroShotObjectDetection, AutoProcessor, CLIPModel, CLIPProcessor
+from transformers import CLIPModel, CLIPProcessor, Owlv2ForObjectDetection, Owlv2Processor
 
 from .embed import device
 from .fetch import need
@@ -29,8 +29,8 @@ class Vision:
     def __init__(self, subjects: list[str]):
         owl, clip = need("models/owl/model.safetensors").parent, need("models/clip/pytorch_model.bin").parent
         self.where = device()
-        self.owl_reads = AutoProcessor.from_pretrained(owl)
-        self.owl = AutoModelForZeroShotObjectDetection.from_pretrained(owl).to(self.where).eval()
+        self.owl_reads = Owlv2Processor.from_pretrained(owl)
+        self.owl = Owlv2ForObjectDetection.from_pretrained(owl).to(self.where).eval()
         self.clip_reads = CLIPProcessor.from_pretrained(clip)
         self.clip = CLIPModel.from_pretrained(clip).to(self.where).eval()
         self.subjects = subjects
@@ -52,15 +52,16 @@ class Vision:
     def find(self, frames: list, label: str):
         """OWL. Returns boxes in pixels (frame, box, [left, top, right, bottom]) and how sure it is of each."""
         height, width = frames[0].shape[:2]
+        side = max(height, width)  # OWL v2 adds empty space to make the frame square, and measures boxes on that square
         ask = [q.format(label) for q in ASK]
         boxes, sure = [], []
-        for i in range(0, len(frames), 16):
-            some = frames[i:i + 16]
+        for i in range(0, len(frames), 4):
+            some = frames[i:i + 4]
             out = self.owl(**self.owl_reads(text=[ask] * len(some), images=some, return_tensors="pt").to(self.where))
             top = out.logits.sigmoid().topk(EACH, dim=1)  # frame, rank, question
             rows = torch.arange(len(some), device=top.indices.device)[:, None, None]
             x, y, w, h = out.pred_boxes[rows, top.indices].flatten(1, 2).unbind(-1)
-            box = torch.stack([(x - w / 2) * width, (y - h / 2) * height, (x + w / 2) * width, (y + h / 2) * height], -1)
+            box = torch.stack([x - w / 2, y - h / 2, x + w / 2, y + h / 2], -1) * side
             boxes.append(box.float().cpu().numpy())
             sure.append(top.values.flatten(1).float().cpu().numpy())
         limit = [width, height, width, height]
