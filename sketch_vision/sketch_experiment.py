@@ -11,6 +11,7 @@ import argparse
 import io
 import json
 import statistics
+import time
 import zipfile
 from pathlib import Path
 
@@ -23,6 +24,7 @@ from . import extract, sketches, tune, videos
 from .data import DATA
 from .experiment import RESULTS
 from .fetch import need
+from .vision import Vision
 
 NAMES = list(sketches.SUBJECTS)
 FILM = {"practice": range(0, 5), "final": range(20, 50)}  # Which of the 80 drawings of each subject
@@ -45,14 +47,13 @@ def score(key: dict, report: list[dict]) -> dict:
     wrong = {v["file"] for v in key["videos"] if v["label"] != v["truth"]}
 
     def good(row):
-        frame = shows[row["video"], row["second"]]
+        frame = shows[row["video"], int(row["second"])]
         return bool(frame["box"]) and frame["done"] >= DONE and overlap([row[c] for c in extract.FIELDS[4:]], frame["box"]) > OVERLAP
 
     kept = [r for r in report if r["result"] == "kept"]
     flagged = {r["video"] for r in report if r["result"] == "wrong subject"}
     return {
-        "videos": len(key["videos"]), "frames": len(key["frames"]),
-        "frames_with_a_finished_drawing": sum(f["done"] >= DONE for f in key["frames"]),
+        "videos": len(key["videos"]),
         "kept": len(kept), "kept_good_crop": sum(good(r) for r in kept),
         "kept_good_crop_and_right_subject": sum(good(r) and r["video"] not in wrong for r in kept),
         "videos_kept": len({r["video"] for r in kept}),
@@ -88,7 +89,7 @@ def bright_frames(folder: Path):
     """The simple way: keep every bright frame, because paper is white. Label it by its folder."""
     pictures, y = [], []
     for path in sorted((folder / "videos").glob("*/*.mp4")):
-        for frame in extract.read(path):
+        for frame in extract.read(path, skip=0)[1]:
             if frame.mean() > BRIGHT:
                 pictures.append(tune.fit(frame))
                 y.append(NAMES.index(path.parent.name))
@@ -109,21 +110,47 @@ def perfect(folder: Path, key: dict):
             done.setdefault(f["file"], []).append(f)
     pictures, y = [], []
     for file, some in done.items():
-        frames = extract.read(folder / "videos" / file)
+        frames = extract.read(folder / "videos" / file, skip=0, every=1)[1]
         for f in some[-extract.KEEP:]:
             pictures.append(tune.fit(extract.scan(extract.crop(frames[f["second"]], np.array(f["box"])))))
             y.append(NAMES.index(truth[file]))
     return np.stack(pictures), np.array(y)
 
 
+def frames_looked_at(folder: Path, skip=extract.SKIP, every=extract.EVERY) -> dict:
+    """How many frames the models look at, compared with how many there are."""
+    total = looked = 0
+    for path in (folder / "videos").glob("*/*.mp4"):
+        video = cv2.VideoCapture(str(path))
+        count, rate = int(video.get(cv2.CAP_PROP_FRAME_COUNT)), video.get(cv2.CAP_PROP_FPS)
+        video.release()
+        total, looked = total + count, looked + len(extract.pick_frames(count, rate, skip, every))
+    return {"frames_in_the_videos": total, "frames_looked_at": looked}
+
+
+def compare_sampling(folder: Path, key: dict) -> dict:
+    """Is anything lost by looking at so few frames? Times both ways on the same videos."""
+    vision, found = Vision(sorted(NAMES)), {}
+    for name, skip, every in (("whole_video_every_second", 0, 1), ("last_30_percent_every_3_seconds", extract.SKIP, extract.EVERY)):
+        began = time.time()
+        report = extract.extract(folder / "videos", folder / name, vision, skip, every)
+        took = time.time() - began
+        found[name] = frames_looked_at(folder, skip, every) | {"seconds": round(took, 1)} | score(key, report)
+        print(name, found[name], flush=True)
+    return found
+
+
 def run(group: str, seeds, reuse=False):
     folder, saved = DATA / f"sketch-{group}", RESULTS / f"sketch-{group}.json"
     if reuse:
-        result = {"extraction": json.loads(saved.read_text())["extraction"]}
+        result = {k: v for k, v in json.loads(saved.read_text()).items() if k in ("extraction", "sampling")}
     else:
         videos.make(group, {s: list(FILM[group]) for s in NAMES}, folder)
         report = extract.extract(folder / "videos", folder / "sketches")
-        result = {"extraction": score(json.loads((folder / "answer_key.json").read_text()), report)}  # Opened only now, after the extraction
+        answers = json.loads((folder / "answer_key.json").read_text())  # Opened only now, after the extraction
+        result = {"extraction": frames_looked_at(folder) | score(answers, report)}
+        if group == "practice":
+            result["sampling"] = compare_sampling(folder, answers)
     key = json.loads((folder / "answer_key.json").read_text())
     print(json.dumps(result, indent=1), flush=True)
 
@@ -145,11 +172,11 @@ def run(group: str, seeds, reuse=False):
     result |= {"test_pictures": {n: len(y) for n, (_, y) in tests.items()}, "before_fine_tuning": before, "fine_tuned_on": {}}
     print("before", {n: before[n] for n in tests}, flush=True)
     found, old = extracted(folder), photos(0, 30)
-    lessons = {"bright_frames": (bright_frames(folder), old), "extracted_without_photos": (found, None), "extracted": (found, old), "perfect": (perfect(folder, key), old)}
+    lessons = {"bright_frames": (bright_frames(folder), old), "extracted_without_photos": (found, None), "extracted_last_layer_only": (found, old), "extracted": (found, old), "perfect": (perfect(folder, key), old)}
     for name, ((pictures, y), keep) in lessons.items():
         runs = []
         for seed in seeds:
-            model = tune.fine_tune(pictures, y, seed, keep)
+            model = tune.fine_tune(pictures, y, seed, keep, last_only=name.endswith("last_layer_only"))
             runs.append(measure(model))
             print(name, seed, {n: runs[-1][n] for n in tests}, flush=True)
             if name == "extracted" and seed == seeds[0]:

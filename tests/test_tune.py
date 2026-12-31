@@ -1,3 +1,4 @@
+import cv2
 import numpy as np
 import torch
 
@@ -39,6 +40,15 @@ def test_half_of_every_lesson_is_photos():
         assert dark == [expected] * 3
 
 
+def test_last_layer_only_leaves_the_rest_as_it_was():
+    for last_only in (True, False):
+        model = tiny()
+        body, last = model.body[0].weight.detach().clone(), model.fc.weight.detach().clone()
+        tune.fine_tune(*shapes(8, 0), seed=0, steps=3, model=model, last_only=last_only)
+        assert torch.equal(model.body[0].weight.cpu(), body) == last_only
+        assert not torch.equal(model.fc.weight.cpu(), last)
+
+
 def test_rare_subjects_get_the_same_share():
     share = tune._shares(np.array([0, 0, 0, 1]))
     assert np.allclose(share, [1 / 6, 1 / 6, 1 / 6, 1 / 2])
@@ -69,7 +79,7 @@ def test_the_score_needs_the_right_moment_place_and_subject():
     box = {"left": 10, "top": 10, "right": 50, "bottom": 50}
     key = {"videos": [{"file": f, "label": "a", "truth": t} for f, t in (("1", "a"), ("2", "b"), ("3", "b"), ("4", "a"))],
            "frames": [{"file": f, "second": s, "done": d, "box": [10, 10, 50, 50]} for f in "1234" for s, d in ((0, 0.5), (1, 1.0))]}
-    report = [{"video": "1", "second": 1, "result": "kept", **box}, {"video": "1", "second": 0, "result": "kept", **box},
+    report = [{"video": "1", "second": 1.97, "result": "kept", **box}, {"video": "1", "second": 0, "result": "kept", **box},
               {"video": "1", "second": 1, "result": "kept", **box | {"left": 45, "right": 90}},
               {"video": "2", "second": 1, "result": "kept", **box}, {"video": "3", "second": 1, "result": "wrong subject", **box},
               {"video": "4", "second": 1, "result": "wrong subject", **box}]
@@ -81,3 +91,14 @@ def test_the_score_needs_the_right_moment_place_and_subject():
 def test_filmed_drawings_are_never_test_drawings():
     used = [set(g) for g in (*sketch_experiment.FILM.values(), *sketch_experiment.TEST.values())]
     assert sum(map(len, used)) == len(set.union(*used)) == 80
+
+
+def test_the_models_look_at_a_small_part_of_the_video(tmp_path):
+    path = tmp_path / "videos" / "crab" / "a.mp4"
+    path.parent.mkdir(parents=True)
+    out = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), 30, (64, 48))
+    for _ in range(1200):
+        out.write(np.zeros((48, 64, 3), np.uint8))
+    out.release()
+    assert sketch_experiment.frames_looked_at(tmp_path) == {"frames_in_the_videos": 1200, "frames_looked_at": 4}
+    assert sketch_experiment.frames_looked_at(tmp_path, skip=0, every=1)["frames_looked_at"] == 40
