@@ -131,3 +131,8 @@ def test_a_scan_is_black_lines_on_white():
 def test_an_empty_folder_gets_a_helpful_message(tmp_path):
     with pytest.raises(ValueError, match="one sub-folder per subject"):
         extract.extract(tmp_path, tmp_path / "out", FakeVision(["a"]))
+
+
+def test_only_some_videos_can_be_looked_at(folder):
+    report = extract.extract(folder / "videos", folder / "out", FakeVision(["crab", "pizza"]), one_in=2)
+    assert {r["video"] for r in report} == {"crab/a.mp4", "pizza/b.mp4"}

@@ -120,14 +120,14 @@ def choose(sure, sketch) -> list[tuple[int, int]]:
     return [(i, int(b)) for i, b in enumerate(best) if sketch[i, b] > IS_SKETCH][-KEEP:]
 
 
-def extract(folder: Path, out: Path, vision=None, skip=SKIP, every=EVERY) -> list[dict]:
-    videos = sorted(p for p in folder.glob("*/*") if p.suffix.lower() in TYPES)
+def extract(folder: Path, out: Path, vision=None, skip=SKIP, every=EVERY, one_in=1) -> list[dict]:
+    videos = sorted(p for p in folder.glob("*/*") if p.suffix.lower() in TYPES)[::one_in]
     if not videos:
         raise ValueError(f"No videos in {folder}. Put them in one sub-folder per subject.")
-    subjects = sorted({v.parent.name for v in videos})
     if vision is None:
         from .vision import Vision
-        vision = Vision(subjects)
+        vision = Vision(sorted({v.parent.name for v in videos}))
+    subjects = vision.subjects
     report = []
     for video in videos:
         label, name = video.parent.name, video.relative_to(folder).as_posix()

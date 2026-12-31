@@ -65,8 +65,10 @@ def _shares(y):
     return share / share.sum()
 
 
-def fine_tune(pictures, y, seed, photos=None, steps=STEPS, model=None, last_only=False):
-    """`photos` is (pictures, y) of ordinary photos to keep in the lessons.
+def fine_tune(lessons, seed, photos=None, steps=STEPS, model=None, last_only=False):
+    """`lessons` is a list of sketch collections, each (pictures, y). They get equal time, whatever their size.
+
+    `photos` is a collection of ordinary photos to keep in the lessons.
 
     `last_only` leaves everything but the last layer as it was, to see if that would have been enough.
     """
@@ -74,15 +76,14 @@ def fine_tune(pictures, y, seed, photos=None, steps=STEPS, model=None, last_only
     pick = np.random.default_rng(seed)
     where = device()
     model = (model or new_model()).to(where).train()
-    groups = [(pictures, np.asarray(y), BATCH)]
+    old = round(BATCH * PHOTOS) if photos else 0
+    groups = [(some, np.asarray(y), (BATCH - old) // len(lessons)) for some, y in lessons]
     if photos:
-        n = round(BATCH * PHOTOS)
-        groups = [(pictures, np.asarray(y), BATCH - n), (photos[0], np.asarray(photos[1]), n)]
+        groups.append((photos[0], np.asarray(photos[1]), old))
     last = list(model.fc.parameters())
     body = [p for name, p in model.named_parameters() if not name.startswith("fc.")]
     learning = [{"params": body, "lr": RATE}, {"params": last, "lr": NEW_RATE}]
     if last_only:
-        learning = learning[1:]
         model.eval().requires_grad_(False)
         model.fc.requires_grad_(True)
     best = torch.optim.AdamW(learning, weight_decay=0.05)
