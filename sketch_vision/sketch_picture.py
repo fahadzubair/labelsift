@@ -17,7 +17,7 @@ from .sketch_experiment import NAMES, TEST, drawn
 ACROSS, WIDE, GAP = 5, 250, 16
 FRAME = WIDE * 3 // 4
 INK, SOFT, GOOD, BAD = "#1f2328", "#59636e", "#1a7f37", "#c0362c"
-SEED = 5
+SEED = 6
 
 
 def draw(out=RESULTS.parent / "docs" / "sketches.png"):
