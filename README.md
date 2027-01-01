@@ -8,7 +8,7 @@
 
 ## The project at a glance
 
-- **The goal:** teach an image model to recognise sketches: a car, a horse, a crab.
+- **The goal:** teach an image model to recognise sketches: a crab, a sailboat, an elephant.
 - **The baseline:** ResNet-50, a well-known image model, fine-tuned on ImageNet-Sketch, a well-known sketch dataset. This is the score to beat.
 - **The challenge:** find new sketches inside "how to draw" videos and label them, with nobody watching the videos.
 - **The result:** on real hand drawings, the baseline gets **52%** right. With the sketches the pipeline found, the same model gets **85%**.
