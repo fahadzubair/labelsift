@@ -6,6 +6,7 @@ model gets the same number of training steps.
 
     python -m sketch_vision.sketch_experiment             the reported results
     python -m sketch_vision.sketch_experiment --practice  the videos the settings were chosen on
+    add --same-videos to skip the filming, and use the videos made last time
     add --reuse to only repeat the fine-tuning, on the sketches found last time
 
 The tests are ImageNet-Sketch pictures no model was taught with, hand drawings that
@@ -14,6 +15,7 @@ were never filmed, and ordinary photos to see what was forgotten.
 import argparse
 import io
 import json
+import shutil
 import statistics
 import time
 import zipfile
@@ -173,12 +175,15 @@ def compare_sampling(folder: Path, key: dict, vision, one_in=5) -> dict:
     return found
 
 
-def run(group: str, seeds, reuse=False):
+def run(group: str, seeds, reuse=False, same_videos=False):
     folder, saved, vision = DATA / f"sketch-{group}", RESULTS / f"sketch-{group}.json", Vision(sorted(NAMES))
     if reuse:
         result = {k: v for k, v in json.loads(saved.read_text()).items() if k in ("extraction", "sampling")}
     else:
-        videos.make(group, {s: list(FILM[group]) for s in NAMES}, folder)
+        if same_videos:
+            shutil.rmtree(folder / "sketches", ignore_errors=True)  # Leftovers would end up in the lessons
+        else:
+            videos.make(group, {s: list(FILM[group]) for s in NAMES}, folder)
         report = extract.extract(folder / "videos", folder / "sketches", vision)
         answers = json.loads((folder / "answer_key.json").read_text())  # Opened only now, after the extraction
         result = {"extraction": frames_looked_at(folder) | score(answers, report)}
@@ -240,5 +245,7 @@ if __name__ == "__main__":
     ask = argparse.ArgumentParser()
     ask.add_argument("--practice", action="store_true")
     ask.add_argument("--reuse", action="store_true")
+    ask.add_argument("--same-videos", action="store_true")
     given = ask.parse_args()
-    run("practice", range(1), given.reuse) if given.practice else run("final", range(3), given.reuse)
+    group, seeds = ("practice", range(1)) if given.practice else ("final", range(3))
+    run(group, seeds, given.reuse, given.same_videos)
