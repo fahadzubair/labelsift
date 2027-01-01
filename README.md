@@ -122,6 +122,8 @@ Almost all of it is cooking, repairs and crafts. So the first filter is on the t
 flowchart LR
     A["1,238,911 videos<br/>25,312 topics"] -->|"Topic starts with<br/>Draw or Sketch"| B["1,146 drawing lessons<br/>27 topics"]
     B --> C["A few frames<br/>from each"] --> D["Labelled<br/>sketches"]
+    D ~~~ Z[" "]
+    style Z fill:none,stroke:none
     classDef start fill:#e2e8f0,stroke:#64748b,color:#0f172a
     class A start
     classDef work fill:#dbeafe,stroke:#2563eb,color:#0f172a
@@ -151,6 +153,8 @@ A video is 30 pictures, or **frames**, every second. A 10-minute lesson has 18,0
 flowchart LR
     A["10-minute lesson<br/>18,000 frames"] -->|"Skip the first 70%"| B["Last 3 minutes<br/>5,400 frames"]
     B -->|"1 frame every 3 seconds"| C["60 frames<br/>for the AI models"]
+    C ~~~ Z[" "]
+    style Z fill:none,stroke:none
     classDef start fill:#e2e8f0,stroke:#64748b,color:#0f172a
     class A start
     classDef work fill:#dbeafe,stroke:#2563eb,color:#0f172a
@@ -196,6 +200,8 @@ flowchart LR
     C -->|"Meaning of<br/>every patch"| I{"How well<br/>do they<br/>match?"}
     G -->|"Meaning of<br/>the words"| I
     I --> J
+    J ~~~ Z[" "]
+    style Z fill:none,stroke:none
     classDef start fill:#e2e8f0,stroke:#64748b,color:#0f172a
     class A,F start
     classDef work fill:#dbeafe,stroke:#2563eb,color:#0f172a
@@ -288,6 +294,8 @@ Going down, the picture gets smaller and the description gets richer: from 224 �
 flowchart LR
     A[In] --> B["1 × 1<br/>squeeze"] --> C["3 × 3<br/>look around"] --> D["1 × 1<br/>expand"] --> E((+)) --> F[Out]
     A -->|"shortcut"| E
+    F ~~~ Z[" "]
+    style Z fill:none,stroke:none
     classDef start fill:#e2e8f0,stroke:#64748b,color:#0f172a
     class A start
     classDef work fill:#dbeafe,stroke:#2563eb,color:#0f172a
@@ -321,6 +329,8 @@ A block doesn't replace what it was given. It adds a correction to it. Before th
 flowchart LR
     A["32 pictures"] --> B["Model<br/>guesses"] --> C["How wrong?<br/>(the loss)"] --> D["Which parameters<br/>caused it?"] --> E["Nudge<br/>them"]
     E -->|"Next 32 pictures, 300 times in all"| A
+    E ~~~ Z[" "]
+    style Z fill:none,stroke:none
     classDef start fill:#e2e8f0,stroke:#64748b,color:#0f172a
     class A start
     classDef work fill:#dbeafe,stroke:#2563eb,color:#0f172a
@@ -411,6 +421,8 @@ flowchart LR
     B -->|"Carried<br/>across"| C
     style ON fill:none,stroke:#64748b
     style OFF fill:none,stroke:#64748b,stroke-dasharray:5
+    E ~~~ Z[" "]
+    style Z fill:none,stroke:none
     classDef start fill:#e2e8f0,stroke:#64748b,color:#0f172a
     class A start
     classDef work fill:#dbeafe,stroke:#2563eb,color:#0f172a
