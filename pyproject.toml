@@ -1,7 +1,7 @@
 [project]
 name = "sketch-vision-fine-tuning"
 version = "0.2.0"
-description = "Turns drawing videos into a clean sketch training set with OWL and CLIP, fine-tunes a vision model on it, and runs with no internet"
+description = "Turns drawing videos into a clean sketch training set with OWL v2 and CLIP, fine-tunes a vision model on it, and runs with no internet"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

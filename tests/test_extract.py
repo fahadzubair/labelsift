@@ -136,3 +136,10 @@ def test_an_empty_folder_gets_a_helpful_message(tmp_path):
 def test_only_some_videos_can_be_looked_at(folder):
     report = extract.extract(folder / "videos", folder / "out", FakeVision(["crab", "pizza"]), one_in=2)
     assert {r["video"] for r in report} == {"crab/a.mp4", "pizza/b.mp4"}
+
+
+def test_the_drawing_is_chosen_over_the_whole_sheet_and_over_what_never_grew():
+    sheet, drawing, poster = 0, 1, 2
+    sure, sketch = np.array([[0.5, 0.3, 0.9]] * 3), np.array([[0.9, 0.8, 1.0]] * 3)
+    grew = np.array([[0.05, 0.2, 0.0], [0.05, 0.2, 0.0], [0.01, 0.01, 0.0]])
+    assert extract.choose(sure, sketch, grew) == [(0, drawing), (1, drawing)]  # Nothing grew in the last frame
