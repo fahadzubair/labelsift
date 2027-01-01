@@ -15,12 +15,12 @@ ant/0044.mp4,kept,,34.7,111,230,342,343
 ant/0044.mp4,kept,,37.7,111,230,343,343
 ant/0049.mp4,wrong subject,looks like panda (disagreement 0.49 out of 1),41.9,163,85,256,250
 ant/0049.mp4,wrong subject,looks like panda (disagreement 0.49 out of 1),44.9,163,85,256,250
-ant/0059.mp4,kept,,40.5,8,0,308,337
-ant/0059.mp4,kept,,43.5,8,0,308,337
+ant/0059.mp4,kept,,40.5,60,112,254,212
+ant/0059.mp4,kept,,43.5,61,112,254,212
 butterfly/0024.mp4,kept,,33.3,134,217,323,358
-butterfly/0024.mp4,kept,,36.3,85,98,380,473
+butterfly/0024.mp4,kept,,36.3,134,217,323,358
 butterfly/0058.mp4,kept,,32.6,98,70,297,297
-butterfly/0058.mp4,kept,,35.6,51,0,353,375
+butterfly/0058.mp4,kept,,35.6,99,70,298,297
 camera/0007.mp4,kept,,29.8,350,140,565,247
 camera/0007.mp4,kept,,32.8,350,140,565,247
 camera/0012.mp4,kept,,33.3,63,66,240,232
@@ -69,7 +69,7 @@ hedgehog/0061.mp4,wrong subject,looks like butterfly (disagreement 0.92 out of 1
 hedgehog/0061.mp4,wrong subject,looks like butterfly (disagreement 0.92 out of 1),51.2,59,86,246,234
 hedgehog/0068.mp4,kept,,26.1,175,182,357,271
 hedgehog/0068.mp4,kept,,29.1,174,180,356,270
-hedgehog/0073.mp4,kept,,24.7,119,0,405,351
+hedgehog/0073.mp4,kept,,24.7,148,111,355,232
 hedgehog/0073.mp4,kept,,27.7,150,112,373,232
 hedgehog/0075.mp4,kept,,43.3,126,242,321,367
 hedgehog/0075.mp4,kept,,46.3,126,242,321,367
@@ -77,8 +77,8 @@ hedgehog/0076.mp4,kept,,30.5,169,196,350,280
 hedgehog/0076.mp4,kept,,33.5,169,196,350,279
 hedgehog/0097.mp4,kept,,46.8,59,194,285,310
 hedgehog/0097.mp4,kept,,49.8,59,194,285,310
-kangaroo/0045.mp4,wrong subject,looks like sea turtle (disagreement 0.97 out of 1),25.4,64,112,371,448
-kangaroo/0045.mp4,wrong subject,looks like sea turtle (disagreement 0.97 out of 1),28.4,64,111,372,446
+kangaroo/0045.mp4,wrong subject,looks like sea turtle (disagreement 0.97 out of 1),25.4,105,224,332,344
+kangaroo/0045.mp4,wrong subject,looks like sea turtle (disagreement 0.97 out of 1),28.4,105,223,332,344
 kangaroo/0048.mp4,kept,,27.5,114,110,186,264
 kangaroo/0048.mp4,kept,,30.5,113,110,334,286
 kangaroo/0063.mp4,kept,,44.7,135,96,370,367
@@ -118,7 +118,7 @@ panda/0055.mp4,wrong subject,looks like airplane (disagreement 0.56 out of 1),27
 panda/0096.mp4,kept,,36.8,118,166,226,376
 panda/0096.mp4,kept,,39.8,118,166,226,376
 piano/0002.mp4,kept,,22.4,85,165,334,274
-piano/0002.mp4,kept,,25.4,53,9,370,424
+piano/0002.mp4,kept,,25.4,83,165,334,274
 piano/0030.mp4,kept,,52.6,158,83,350,214
 piano/0030.mp4,kept,,55.6,158,83,350,214
 piano/0050.mp4,kept,,34.0,64,74,345,307
@@ -127,18 +127,18 @@ piano/0054.mp4,kept,,34.0,259,145,450,402
 piano/0054.mp4,kept,,37.0,259,145,450,403
 piano/0078.mp4,wrong subject,looks like crab (disagreement 0.58 out of 1),48.9,322,254,459,324
 piano/0078.mp4,wrong subject,looks like crab (disagreement 0.58 out of 1),51.9,322,254,459,324
-piano/0088.mp4,kept,,31.9,110,166,375,331
-piano/0088.mp4,kept,,34.9,110,166,374,331
+piano/0088.mp4,kept,,31.9,110,236,259,321
+piano/0088.mp4,kept,,34.9,110,236,259,322
 pizza/0010.mp4,kept,,29.8,74,279,256,388
 pizza/0010.mp4,kept,,32.8,74,279,256,388
-pizza/0018.mp4,kept,,44.7,24,46,316,399
-pizza/0018.mp4,kept,,47.7,25,46,317,398
-pizza/0039.mp4,kept,,53.3,235,47,602,479
-pizza/0039.mp4,kept,,56.3,235,47,602,479
-pizza/0072.mp4,kept,,41.9,125,2,417,348
-pizza/0072.mp4,kept,,44.9,126,2,417,348
-pizza/0081.mp4,kept,,48.2,204,0,512,360
-pizza/0081.mp4,kept,,51.2,204,0,512,361
+pizza/0018.mp4,kept,,44.7,77,155,263,293
+pizza/0018.mp4,kept,,47.7,78,155,263,293
+pizza/0039.mp4,kept,,53.3,305,155,532,383
+pizza/0039.mp4,kept,,56.3,305,155,532,383
+pizza/0072.mp4,kept,,41.9,187,70,359,258
+pizza/0072.mp4,kept,,44.9,186,70,360,258
+pizza/0081.mp4,kept,,48.2,268,89,446,272
+pizza/0081.mp4,kept,,51.2,267,89,446,272
 rooster/0005.mp4,kept,,25.4,74,198,302,376
 rooster/0005.mp4,kept,,28.4,74,198,302,376
 rooster/0006.mp4,kept,,53.3,116,167,314,340
@@ -173,8 +173,8 @@ scorpion/0086.mp4,kept,,40.3,179,188,331,374
 scorpion/0086.mp4,kept,,43.3,178,187,331,375
 scorpion/0091.mp4,kept,,35.4,311,85,508,280
 scorpion/0091.mp4,kept,,38.4,311,85,508,280
-sea turtle/0037.mp4,wrong subject,looks like rooster (disagreement 1.00 out of 1),46.1,44,7,456,469
-sea turtle/0037.mp4,wrong subject,looks like rooster (disagreement 1.00 out of 1),49.1,44,7,456,469
+sea turtle/0037.mp4,kept,,46.1,280,176,373,297
+sea turtle/0037.mp4,kept,,49.1,280,176,373,297
 sea turtle/0064.mp4,kept,,24.0,54,127,311,277
 sea turtle/0064.mp4,kept,,27.0,54,126,311,276
 sea turtle/0065.mp4,kept,,29.8,62,211,298,313
@@ -183,8 +183,8 @@ strawberry/0009.mp4,wrong subject,looks like butterfly (disagreement 0.98 out of
 strawberry/0009.mp4,wrong subject,looks like butterfly (disagreement 0.98 out of 1),34.9,211,180,359,380
 strawberry/0015.mp4,kept,,26.1,190,138,300,300
 strawberry/0015.mp4,kept,,29.1,190,138,300,302
-strawberry/0028.mp4,kept,,46.1,64,8,508,473
-strawberry/0028.mp4,kept,,49.1,64,8,508,473
+strawberry/0028.mp4,kept,,46.1,150,84,420,411
+strawberry/0028.mp4,kept,,49.1,150,84,419,410
 strawberry/0031.mp4,kept,,34.7,56,57,291,307
 strawberry/0031.mp4,kept,,37.7,56,57,291,306
 strawberry/0034.mp4,kept,,44.7,53,174,293,447
