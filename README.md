@@ -122,6 +122,8 @@ Almost all of it is cooking, repairs and crafts. So the first filter is on the t
 flowchart LR
     A["1,238,911 videos<br/>25,312 topics"] -->|"Topic starts with<br/>Draw or Sketch"| B["1,146 drawing lessons<br/>27 topics"]
     B --> C["A few frames<br/>from each"] --> D["Labelled<br/>sketches"]
+    D ~~~ Z[" "]
+    style Z fill:none,stroke:none
     classDef start fill:#e2e8f0,stroke:#64748b,color:#0f172a
     class A start
     classDef work fill:#dbeafe,stroke:#2563eb,color:#0f172a
@@ -151,6 +153,8 @@ A video is 30 pictures, or **frames**, every second. A 10-minute lesson has 18,0
 flowchart LR
     A["10-minute lesson<br/>18,000 frames"] -->|"Skip the first 70%"| B["Last 3 minutes<br/>5,400 frames"]
     B -->|"1 frame every 3 seconds"| C["60 frames<br/>for the AI models"]
+    C ~~~ Z[" "]
+    style Z fill:none,stroke:none
     classDef start fill:#e2e8f0,stroke:#64748b,color:#0f172a
     class A start
     classDef work fill:#dbeafe,stroke:#2563eb,color:#0f172a
