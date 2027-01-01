@@ -30,12 +30,17 @@ So the real product here is not the model. It is the **automated data pipeline**
 
 ```mermaid
 flowchart LR
-    A[Drawing videos] --> B[Pick a few frames]
-    B --> C[Find the sketch]
-    C --> D[Name it]
-    D --> E[Clean it up]
-    E --> F[Teach the model]
-    F --> G{Better than<br/>the baseline?}
+    A["Drawing<br/>videos"] --> B["Pick a few<br/>frames"]
+    B --> C["Find the<br/>sketch"]
+    C --> D["Name<br/>it"]
+    D --> E["Clean<br/>it up"]
+    E --> F["Teach and test<br/>the model"]
+    classDef start fill:#e2e8f0,stroke:#64748b,color:#0f172a
+    class A start
+    classDef work fill:#dbeafe,stroke:#2563eb,color:#0f172a
+    class B,C,D,E work
+    classDef good fill:#dcfce7,stroke:#16a34a,color:#0f172a
+    class F good
 ```
 
 1. **Pick a few frames.** Lessons end with the finished drawing, so only a few moments near the end are looked at. This makes it about 300 times cheaper.
@@ -117,6 +122,12 @@ Almost all of it is cooking, repairs and crafts. So the first filter is on the t
 flowchart LR
     A["1,238,911 videos<br/>25,312 topics"] -->|"Topic starts with<br/>Draw or Sketch"| B["1,146 drawing lessons<br/>27 topics"]
     B --> C["A few frames<br/>from each"] --> D["Labelled<br/>sketches"]
+    classDef start fill:#e2e8f0,stroke:#64748b,color:#0f172a
+    class A start
+    classDef work fill:#dbeafe,stroke:#2563eb,color:#0f172a
+    class B,C work
+    classDef good fill:#dcfce7,stroke:#16a34a,color:#0f172a
+    class D good
 ```
 
 Among them are "Draw a Crab", "Draw a Panda" and "Draw a Bunny". [`find_lessons.py`](sketch_vision/find_lessons.py) repeats this search in seconds.
@@ -140,6 +151,12 @@ A video is 30 pictures, or **frames**, every second. A 10-minute lesson has 18,0
 flowchart LR
     A["10-minute lesson<br/>18,000 frames"] -->|"Skip the first 70%"| B["Last 3 minutes<br/>5,400 frames"]
     B -->|"1 frame every 3 seconds"| C["60 frames<br/>for the AI models"]
+    classDef start fill:#e2e8f0,stroke:#64748b,color:#0f172a
+    class A start
+    classDef work fill:#dbeafe,stroke:#2563eb,color:#0f172a
+    class B work
+    classDef good fill:#dcfce7,stroke:#16a34a,color:#0f172a
+    class C good
 ```
 
 | | Frames from a 10-minute lesson | Time for 1,146 lessons |
@@ -173,15 +190,20 @@ The code is in [`extract.py`](sketch_vision/extract.py): `pick_frames` chooses t
 
 ```mermaid
 flowchart LR
-    A["Frame<br/>960 × 960"] --> B["3,600 patches<br/>16 × 16 dots each"]
-    B --> C["Vision transformer<br/>12 layers"]
-    C --> D["Box for<br/>every patch"]
-    C --> E["Meaning of<br/>every patch"]
-    F["'a hand-drawn sketch'"] --> G["Text transformer<br/>12 layers"] --> H["Meaning of<br/>the words"]
-    E --> I{"How well do<br/>they match?"}
-    H --> I
-    I --> J["Best boxes"]
-    D --> J
+    A["Frame, cut into<br/>3,600 patches"] --> C["Vision transformer<br/>12 layers"]
+    F["'a hand-drawn<br/>sketch'"] --> G["Text transformer<br/>12 layers"]
+    C -->|"A box for<br/>every patch"| J["Best boxes"]
+    C -->|"Meaning of<br/>every patch"| I{"How well<br/>do they<br/>match?"}
+    G -->|"Meaning of<br/>the words"| I
+    I --> J
+    classDef start fill:#e2e8f0,stroke:#64748b,color:#0f172a
+    class A,F start
+    classDef work fill:#dbeafe,stroke:#2563eb,color:#0f172a
+    class C,G work
+    classDef check fill:#fef3c7,stroke:#d97706,color:#0f172a
+    class I check
+    classDef good fill:#dcfce7,stroke:#16a34a,color:#0f172a
+    class J good
 ```
 
 1. The frame is cut into 3,600 small squares, called **patches**.
@@ -266,6 +288,14 @@ Going down, the picture gets smaller and the description gets richer: from 224 �
 flowchart LR
     A[In] --> B["1 × 1<br/>squeeze"] --> C["3 × 3<br/>look around"] --> D["1 × 1<br/>expand"] --> E((+)) --> F[Out]
     A -->|"shortcut"| E
+    classDef start fill:#e2e8f0,stroke:#64748b,color:#0f172a
+    class A start
+    classDef work fill:#dbeafe,stroke:#2563eb,color:#0f172a
+    class B,C,D work
+    classDef check fill:#fef3c7,stroke:#d97706,color:#0f172a
+    class E check
+    classDef good fill:#dcfce7,stroke:#16a34a,color:#0f172a
+    class F good
 ```
 
 A block doesn't replace what it was given. It adds a correction to it. Before this, very deep networks were hard to train, because the learning signal faded on its way back through the layers. The shortcut gives it a clear road. The 16 blocks have 3 layers each. With the first convolution and the last layer, that makes 50.
@@ -289,7 +319,16 @@ A block doesn't replace what it was given. It adds a correction to it. Before th
 
 ```mermaid
 flowchart LR
-    A["32 pictures"] --> B[Model guesses] --> C["How wrong?<br/>(the loss)"] --> D["Which parameters<br/>caused it?"] --> E[Nudge them] --> A
+    A["32 pictures"] --> B["Model<br/>guesses"] --> C["How wrong?<br/>(the loss)"] --> D["Which parameters<br/>caused it?"] --> E["Nudge<br/>them"]
+    E -->|"Next 32 pictures, 300 times in all"| A
+    classDef start fill:#e2e8f0,stroke:#64748b,color:#0f172a
+    class A start
+    classDef work fill:#dbeafe,stroke:#2563eb,color:#0f172a
+    class B,D work
+    classDef check fill:#fef3c7,stroke:#d97706,color:#0f172a
+    class C check
+    classDef good fill:#dcfce7,stroke:#16a34a,color:#0f172a
+    class E good
 ```
 
 This is repeated 300 times. Every batch of 32 is mixed on purpose: **8 ImageNet-Sketch pictures, 8 video sketches and 16 photos**. The baseline gets 16 ImageNet-Sketch pictures and 16 photos.
@@ -362,12 +401,24 @@ uv run python -m sketch_vision.bundle --for linux   # or linux-arm, mac
 
 ```mermaid
 flowchart LR
-    A[Models] --> D[One folder, 1.6 GB]
-    B[Libraries] --> D
-    C[Code] --> D
-    D -->|Carried across| E[Check every file]
-    E --> F[Install]
-    F --> G[Run]
+    subgraph ON["With internet"]
+        A["Models, libraries<br/>and code"] --> B["One folder<br/>1.6 GB"]
+    end
+    subgraph OFF["No internet"]
+        C{"Every file<br/>unchanged?"} -->|Yes| D["Install"] --> E["Run"]
+        C -->|No| X["Stop"]
+    end
+    B -->|"Carried<br/>across"| C
+    style ON fill:none,stroke:#64748b
+    style OFF fill:none,stroke:#64748b,stroke-dasharray:5
+    classDef start fill:#e2e8f0,stroke:#64748b,color:#0f172a
+    class A start
+    classDef work fill:#dbeafe,stroke:#2563eb,color:#0f172a
+    class B,D work
+    classDef check fill:#fef3c7,stroke:#d97706,color:#0f172a
+    class C,X check
+    classDef good fill:#dcfce7,stroke:#16a34a,color:#0f172a
+    class E good
 ```
 
 On the other side, `sh install.sh` checks the fingerprint of every file, then installs only from the folder. A missing, changed or extra file stops it.
