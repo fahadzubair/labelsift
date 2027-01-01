@@ -114,9 +114,14 @@ def suggest(frames, label, vision):
     return boxes, sure, vision.is_sketch(looks).reshape(sure.shape)
 
 
-def choose(sure, sketch) -> list[tuple[int, int]]:
-    """Returns [(which frame, which box)] for the frames worth keeping."""
-    best = (sketch * np.sqrt(sure)).argmax(1)
+def choose(sure, sketch, grew) -> list[tuple[int, int]]:
+    """Returns [(which frame, which box)] for the frames worth keeping.
+
+    A box around the whole sheet of paper also holds the drawing, but most of it
+    is empty. So a box scores higher when more of it was drawn on.
+    """
+    sketch = sketch * (grew >= GREW)
+    best = (sketch * grew * np.sqrt(sure)).argmax(1)
     return [(i, int(b)) for i, b in enumerate(best) if sketch[i, b] > IS_SKETCH][-KEEP:]
 
 
@@ -136,7 +141,7 @@ def extract(folder: Path, out: Path, vision=None, skip=SKIP, every=EVERY, one_in
             report.append({"video": name, "result": "unreadable", "detail": "the file does not open"})
             continue
         boxes, sure, sketch = suggest(frames, label, vision)
-        found = choose(sure, sketch * (growth(frames, boxes, before) >= GREW))
+        found = choose(sure, sketch, growth(frames, boxes, before))
         if not found:
             report.append({"video": name, "result": "no drawing", "detail": "nothing that looks like a drawing grew on the page"})
             continue
